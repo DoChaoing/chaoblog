@@ -1,0 +1,23 @@
+<% const policies = {none:'不去重', call:'调用 ID', payload:'参数', intent:'操作 ID'};
+   const reason = {none:'重试创建了第 2 张工单',call:'重试换了调用 ID，重复建单',payload:'新请求参数相同，被误判为重试',intent:'重试复用旧单，新请求独立建单'}; %>
+<div class="replay">
+  <div class="replay-header"><span><b>&gt;_</b> 实验回放</span><small>Python / SQLite</small></div>
+  <fieldset>
+    <legend>切换去重策略</legend>
+    <% Object.entries(policies).forEach(([key, label]) => { %>
+      <label><input type="radio" name="policy" value="<%= key %>" <%= key==='intent' ? 'checked' : '' %>><span><%= label %></span></label>
+    <% }) %>
+  </fieldset>
+  <div aria-live="polite">
+    <% Object.entries(policies).forEach(([key, label]) => { const data = site.data.retry[key]; %>
+      <div class="result" data-policy="<%= key %>">
+        <% ['首次建单','自动重试','用户再建'].forEach((action, i) => { %>
+          <div class="step"><span>0<%= i+1 %></span><span><%= action %></span><code>op-<%= i===2?2:1 %> / call-<%= i+1 %></code><strong><%= i ? '工单 #'+data.replies[i] : '响应超时' %></strong></div>
+        <% }) %>
+        <div class="verdict <%= data.tickets===2 && data.afterRetry===1 ? 'pass' : '' %>">
+          <strong>共 <%= data.tickets %> 张</strong><span><%= reason[key] %></span>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>

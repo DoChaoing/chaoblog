@@ -6,7 +6,7 @@
   
   <main class="site-main">
     <div class="container">
-      <h1 class="archive-title animate-fade-in-up">文章总览</h1>
+      <h1 class="archive-title"><%= page.tag ? '#' + page.tag : '文章总览' %></h1>
       
       <% if (page.posts.length) { %>
         <% var last; %>

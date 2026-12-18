@@ -5,7 +5,11 @@ layout: page
 description: 从 Python 小项目到 RAG、Agent 和推理服务的可验证 AI 工程实践。
 ---
 
-这里展示的是实际推进中的学习与工程项目。项目只有在提供复现步骤、运行结果和限制说明后，才会标记为“已验证”。
+## Chao Lab 001 · 工具调用的可靠性
+
+一次建单超时、一次自动重试、一次用户主动再建。用四种去重策略对比，再让进程在 SQLite 提交前后退出，检查恢复时能否识别已完成的操作。
+
+[交互回放](/#experiment) · [实验报告](/lab/agent-retry/) · [GitHub 仓库](https://github.com/DoChaoing/chao-lab) · [主程序](/lab/files/lab.py) · [故障测试](/lab/files/test_recovery.py)
 
 ## 新手可以先做的项目
 

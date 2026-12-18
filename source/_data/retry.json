@@ -1,0 +1,38 @@
+{
+  "none": {
+    "replies": [
+      "timeout",
+      "2",
+      "3"
+    ],
+    "tickets": 3,
+    "afterRetry": 2
+  },
+  "call": {
+    "replies": [
+      "timeout",
+      "2",
+      "3"
+    ],
+    "tickets": 3,
+    "afterRetry": 2
+  },
+  "payload": {
+    "replies": [
+      "timeout",
+      "1",
+      "1"
+    ],
+    "tickets": 1,
+    "afterRetry": 1
+  },
+  "intent": {
+    "replies": [
+      "timeout",
+      "1",
+      "2"
+    ],
+    "tickets": 2,
+    "afterRetry": 1
+  }
+}

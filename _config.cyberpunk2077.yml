@@ -1,9 +1,7 @@
-menu:
-  首页: /
-  AI 学习: /ai-learning/
-  项目实战: /projects/
-  AI 面试: /interview/
-  归档: /archives/
+navigation:
+  实验室: /#experiment
+  文章: /archives/
+  项目: /projects/
   关于: /about.html
 
 social:

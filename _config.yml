@@ -3,9 +3,9 @@
 ## Source: https://github.com/hexojs/hexo/
 
 # Site
-title: Chao Blog
-subtitle: '探索 AI · 代码 · 未来'
-description: '记录大模型学习、AI 应用开发与工程实践'
+title: Chao Lab
+subtitle: 'AI 系统实验室'
+description: '我是 Chao，做了十年 Java 与系统架构。在这里用可复现的实验研究 AI Agent、分布式系统与故障恢复。'
 keywords:
   - AI
   - Machine Learning
@@ -51,13 +51,14 @@ render_drafts: false
 post_asset_folder: true
 relative_link: false
 future: true
+syntax_highlighter: highlight.js
 highlight:
-  enable: false
+  enable: true
   line_number: false
   auto_detect: false
   tab_replace: ''
   wrap: false
-  hljs: false
+  hljs: true
 prismjs:
   enable: false
   preprocess: false
@@ -107,7 +108,7 @@ ignore:
 ## Themes: https://hexo.io/themes/
 theme: cyberpunk2077
 
-# Marked renderer - 禁用内置代码高亮，使用 Prism.js
+# Marked renderer
 marked:
   langPrefix: "language-"
   smartypants: false
