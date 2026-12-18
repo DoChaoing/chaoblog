@@ -3,7 +3,7 @@
 <div class="replay">
   <div class="replay-header"><span><b>&gt;_</b> 实验回放</span><small>Python / SQLite</small></div>
   <fieldset>
-    <legend>切换去重策略</legend>
+    <legend>切换工单服务的去重策略</legend>
     <% Object.entries(policies).forEach(([key, label]) => { %>
       <label><input type="radio" name="policy" value="<%= key %>" <%= key==='intent' ? 'checked' : '' %>><span><%= label %></span></label>
     <% }) %>

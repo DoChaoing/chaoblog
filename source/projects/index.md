@@ -5,11 +5,19 @@ layout: page
 description: 从 Python 小项目到 RAG、Agent 和推理服务的可验证 AI 工程实践。
 ---
 
+## Chao Lab 002 · 写入成功，消息还没确认
+
+消费者在 SQLite 提交后直接退出，另一个进程从同一订阅收取未确认消息。随后，生产者补发同一业务操作。用 9 条交付记录检查消息 ID 的去重边界。
+
+[交互回放](/#pulsar-ack) · [实验报告](/lab/pulsar-ack/) · [原始数据与源码](https://github.com/DoChaoing/chao-lab/tree/main/02-pulsar-ack)
+
+配套架构笔记：[Spring 事务提交了，Agent 的任务为什么还会丢？](/notes/spring-agent-outbox/)
+
 ## Chao Lab 001 · 工具调用的可靠性
 
 一次建单超时、一次自动重试、一次用户主动再建。用四种去重策略对比，再让进程在 SQLite 提交前后退出，检查恢复时能否识别已完成的操作。
 
-[交互回放](/#experiment) · [实验报告](/lab/agent-retry/) · [GitHub 仓库](https://github.com/DoChaoing/chao-lab) · [主程序](/lab/files/lab.py) · [故障测试](/lab/files/test_recovery.py)
+[交互回放](/#agent-retry) · [实验报告](/lab/agent-retry/) · [GitHub 仓库](https://github.com/DoChaoing/chao-lab) · [主程序](/lab/files/lab.py) · [故障测试](/lab/files/test_recovery.py)
 
 ## 新手可以先做的项目
 

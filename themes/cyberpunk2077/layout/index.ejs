@@ -20,8 +20,20 @@
     </section>
 
     <section id="experiment">
-      <div class="section-title"><h2>最新实验</h2><small>FEATURED EXPERIMENT</small></div>
-      <div class="feature">
+      <div class="section-title"><h2>故障实验</h2><small>EXPERIMENTS</small><a href="<%= url_for('/projects/') %>">项目索引 →</a></div>
+      <div class="feature" id="pulsar-ack">
+        <div class="copy">
+          <div class="eyebrow">LAB 002 <b>/</b> APACHE PULSAR</div>
+          <h3><a href="<%= url_for('/lab/pulsar-ack/') %>">写完工单，还没 ACK，<br>消费者突然退出了。</a></h3>
+          <p>一次用户确认，三次消息交付。切换去重策略，对照真实的 Pulsar 消息 ID，看看哪一张工单是多出来的。</p>
+          <div class="links">
+            <a href="<%= url_for('/lab/pulsar-ack/') %>">阅读实验报告 <span>→</span></a>
+            <a href="https://github.com/DoChaoing/chao-lab/tree/main/02-pulsar-ack">实验源码 <span>↗</span></a>
+          </div>
+        </div>
+        <%- partial('partial/pulsar') %>
+      </div>
+      <div class="feature" id="agent-retry">
         <div class="copy">
           <div class="eyebrow">LAB 001 <b>/</b> AGENT RELIABILITY</div>
           <h3><a href="<%= url_for('/lab/agent-retry/') %>">Agent 调工具超时了，<br>工单到底建了几张？</a></h3>
@@ -36,7 +48,7 @@
     </section>
     <section id="notes">
       <div class="section-title"><h2>工程笔记</h2><small>JOURNAL</small><a href="<%= url_for('/archives/') %>">全部 <%= site.posts.length %> 篇 →</a></div>
-      <% site.posts.sort('date', -1).filter(p => p.slug !== 'lab-001-agent-retry').slice(0, 6).forEach(post => { %>
+      <% site.posts.sort('date', -1).filter(p => !p.slug.startsWith('lab-')).slice(0, 6).forEach(post => { %>
         <a class="entry" href="<%= url_for(post.path) %>">
           <time><%= post.date.format('YYYY.MM.DD') %></time>
           <strong><%= post.title %></strong>

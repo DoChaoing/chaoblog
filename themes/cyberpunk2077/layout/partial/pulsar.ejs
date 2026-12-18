@@ -1,0 +1,29 @@
+<% const strategies = {none:'不去重', message:'消息 ID', operation:'操作 ID'};
+   const captions = {none:'每次交付都创建了工单',message:'挡住了重投，没挡住补发',operation:'同一操作始终复用首张工单'}; %>
+<div class="replay broker">
+  <div class="replay-header"><span><b>&gt;_</b> 消费记录</span><small>Pulsar 4.0.14</small></div>
+  <fieldset>
+    <legend>切换 Pulsar 消费端去重策略</legend>
+    <% Object.entries(strategies).forEach(([key, label]) => { %>
+      <label><input type="radio" name="broker-policy" value="<%= key %>" <%= key==='message' ? 'checked' : '' %>><span><%= label %></span></label>
+    <% }) %>
+  </fieldset>
+  <div aria-live="polite">
+    <% Object.keys(strategies).forEach(key => { const data = site.data.pulsar[key]; %>
+      <div class="result" data-policy="<%= key %>">
+        <div class="trace head"><span>事件</span><span>消息 ID</span><span>动作</span><span>累计</span></div>
+        <% data.trace.forEach((row,i) => { %>
+          <div class="trace">
+            <span><%= ['提交后退出','Broker 重投','应用补发'][i] %></span>
+            <code><%= row[1] %></code>
+            <span><%= row[3]==='created' ? '新建' : '复用' %></span>
+            <span><%= data.counts[i] %> 张</span>
+          </div>
+        <% }) %>
+        <div class="verdict <%= data.counts[2]===1?'pass':'' %>">
+          <strong>共 <%= data.counts[2] %> 张</strong><span><%= captions[key] %></span>
+        </div>
+      </div>
+    <% }) %>
+  </div>
+</div>

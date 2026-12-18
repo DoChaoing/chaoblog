@@ -58,9 +58,22 @@
   </div>
   
   <% if (!index) { %>
+    <% const current = url_for(post.path).replace(/^\//, '').replace(/index\.html$/, '');
+       const path = [
+      ['LAB 001', 'lab/agent-retry/', '一次重试与一次新意图，如何区分？'],
+      ['架构笔记', 'notes/spring-agent-outbox/', '生产端：从 Spring 事务到 Outbox'],
+      ['LAB 002', 'lab/pulsar-ack/', '消费端：同一条消息重投，还是生产者补发？']
+    ]; if (path.some(([,url]) => current === url)) { %>
+      <nav class="reading-path" aria-label="可靠 Agent 系列">
+        <h2>系列阅读 · 一张工单的故障链路</h2>
+        <% path.forEach(([label,url,title]) => { %>
+          <a href="<%= url_for(url) %>" <%- current === url ? 'aria-current="page"' : '' %>><small><%= label %></small><span><%= title %><%= current === url ? '（本篇）' : ' →' %></span></a>
+        <% }) %>
+      </nav>
+    <% } %>
     <div class="links">
       <a class="primary" href="<%= url_for('/subscribe/') %>">订阅更新 <span>↗</span></a>
-      <a href="<%= url_for('/#experiment') %>">查看实验回放 →</a>
+      <a href="<%= url_for(current === 'lab/agent-retry/' ? '/#agent-retry' : '/#experiment') %>">查看实验回放 →</a>
     </div>
   <% } %>
   <% if (!index && post.tags && post.tags.length) { %>
