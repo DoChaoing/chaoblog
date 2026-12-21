@@ -5,6 +5,12 @@ layout: page
 description: 从 Python 小项目到 RAG、Agent 和推理服务的可验证 AI 工程实践。
 ---
 
+## Agent Recovery · 工具调用崩溃恢复
+
+工具已写入，本地却没记下结果。用两个独立数据库复现这个故障窗口，比较 4 个进程退出点和 3 种恢复策略。Python 标准库即可运行，测试覆盖 8 个执行器竞争同一次操作。
+
+[项目源码](https://github.com/DoChaoing/agent-recovery) · [切换退出点](/#agent-recovery) · [LAB 003 报告](/lab/agent-recovery/) · [12 组实测](https://github.com/DoChaoing/agent-recovery/blob/main/results.json)
+
 ## Chao Lab 002 · 写入成功，消息还没确认
 
 消费者在 SQLite 提交后直接退出，另一个进程从同一订阅收取未确认消息。随后，生产者补发同一业务操作。用 9 条交付记录检查消息 ID 的去重边界。

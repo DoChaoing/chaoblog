@@ -1,0 +1,33 @@
+<% const points = {prepared:'已记账',dispatching:'调用前',committed:'工具提交后',recorded:'已存结果'};
+   const modes = {blind:'无键重试', manual:'不确定时暂停', keyed:'同键重试'};
+   const notes = {
+     prepared:'尚未开始调用，恢复后可以执行。',
+     dispatching:'实际未建单。暂停会留下 0 张，等待人工核对。',
+     committed:'实际已建单。无键重试重复写入，同键重试返回原单。',
+     recorded:'结果已持久化，直接读取工单号。'
+   }; %>
+<div class="replay recovery">
+  <div class="replay-header"><span><b>&gt;_</b> 切换退出点</span><small>Python / SQLite</small></div>
+  <fieldset>
+    <legend>进程退出的位置</legend>
+    <% Object.entries(points).forEach(([key, name]) => { %>
+      <label><input type="radio" name="crash" value="<%= key %>" <%= key==='committed' ? 'checked' : '' %>><span><%= name %></span></label>
+    <% }) %>
+  </fieldset>
+  <div aria-live="polite">
+    <% Object.keys(points).forEach(key => { const rows=site.data.recovery[key]; %>
+      <div class="scene" data-point="<%= key %>">
+        <div class="local-state">本地日志 <code><%= rows.keyed.before %></code> · 恢复前 <%= rows.keyed.tickets_before %> 张</div>
+        <% Object.entries(modes).forEach(([mode,label])=>{ const row=rows[mode]; %>
+          <div class="outcome <%= mode==='keyed'?'selected':'' %>">
+            <span><%= label %></span>
+            <div class="meter" aria-hidden="true"><i style="width:<%= row.tickets_after*50 %>%"></i></div>
+            <span><%= row.tickets_after %> 张</span>
+            <small><%= row.after==='review'?'待核对':row.tickets_after===2?'重复':'完成' %></small>
+          </div>
+        <% }) %>
+        <div class="verdict"><span><%= notes[key] %></span></div>
+      </div>
+    <% }) %>
+  </div>
+</div>

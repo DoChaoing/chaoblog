@@ -8,7 +8,9 @@ type: "about"
 
 以前处理消息重投，要判断一条消息是不是已经消费过。今天让 Agent 创建工单，同一个问题换了个样子：模型重新规划后，连调用 ID 都变了。应该由谁来判断这是一次重试？
 
-我在 [Chao Lab 第 001 期](/lab/agent-retry/) 用 SQLite 拆解了这个问题。[第 002 期](/lab/pulsar-ack/) 又在 Pulsar 上复现了一次消费者崩溃。你可以[切换去重策略](/#experiment)，也可以下载脚本，改掉故障位置，看看结论是否还成立。
+我在 [LAB 001](/lab/agent-retry/) 用 SQLite 拆解了这个问题。[LAB 002](/lab/pulsar-ack/) 在 Pulsar 上复现了消费者提交后退出。[LAB 003](/lab/agent-recovery/) 把工具与执行器的状态分开保存，观察重启后还能知道什么。
+
+可以先[切换故障点](/#agent-recovery)，再下载 [Agent Recovery](https://github.com/DoChaoing/agent-recovery)，亲手让进程退出一次。
 
 [GitHub · DoChaoing](https://github.com/DoChaoing) · [订阅实验与文章](/subscribe/)
 

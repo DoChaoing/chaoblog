@@ -6,7 +6,10 @@
   <meta name="description" content="<%= page.description || config.description %>">
   <meta property="og:title" content="<%= title %>">
   <meta property="og:description" content="<%= page.description || config.description %>">
-  <meta name="theme-color" content="#0b0d0f">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta property="og:image" content="<%= full_url_for('/lab-assets/cover.png') %>">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="canonical" href="<%= full_url_for(page.path || '') %>">
   <link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%= url_for('/atom.xml') %>">
   <link rel="icon" href="<%= url_for('/mark.svg') %>">
   <link rel="stylesheet" href="<%= url_for('/css/lab.css') %>">
