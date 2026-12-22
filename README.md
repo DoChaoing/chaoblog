@@ -40,6 +40,12 @@ pnpm deploy   # 部署到 _config.yml 中配置的远程仓库
 
 `public/`、`.deploy_git/` 和 `db.json` 均为本地生成文件，不纳入版本控制。
 
+## 网页字体
+
+站点直接加载 `themes/cyberpunk2077/source/fonts/` 下的 WOFF2 文件。导航使用 Orbitron，标题使用得意黑和调整过宽度与倾角的 Oxanium，正文使用 Noto Sans SC 与 Oxanium，代码使用 JetBrains Mono。各字体的 SIL 开源字体许可证随文件分发。
+
+中文字体按站点内容提取字形。添加新字后可在构建前联网运行 `uv run tools/fonts.py`，脚本会校验上游文件并重新生成字库。未收录的字符由系统字体补全；日常构建和阅读无需访问外部字体服务。
+
 ## 发布前检查
 
 ```bash

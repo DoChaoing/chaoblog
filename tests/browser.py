@@ -21,6 +21,9 @@ def check(page):
         value: {writeText: async text => { window.copied = text; }}
     });""")
     page.goto(origin + "/")
+    page.evaluate("document.fonts.ready")
+    faces = page.evaluate("Array.from(document.fonts, f => f.status === 'loaded' && f.family)")
+    assert {"Grid", "Type", "Slant", "Angle", "TextSC", "LabMono"} <= set(faces), faces
     for key, (slug, first, second) in cases.items():
         page.locator(f'[data-switch="{key}"]').click()
         panel = page.locator(f"#case-{key}")
@@ -93,6 +96,7 @@ def check(page):
             page.goto(f"{origin}/{path}" + ("/" if path else ""))
             page.evaluate("document.fonts.ready")
             assert page.evaluate("document.documentElement.scrollWidth") <= width, (width, path)
+            assert page.locator(".mast nav").evaluate("el => el.scrollWidth <= el.clientWidth + 1"), (width, path)
     assert not errors, errors
     print(f"OK: 8 challenges and sharing, 11 fault selections, outline links, code wrap and copy, topic filters, {count} posts, 5 viewport widths.")
 

@@ -22,7 +22,7 @@
   <% tracks.forEach(([key, track], index) => { if (selected && key !== selected) return; %>
   <div id="case-<%= key %>" class="case" data-case="<%= key %>">
     <div class="copy">
-      <div class="eyebrow">LAB 00<%= 4 + index %> <b>/</b> <%= track.title %></div>
+      <div class="eyebrow">LAB 00<%= 4 + index %> <b>/</b> <span><%= track.title %></span></div>
       <% if (!embedded) { %><h3><a href="<%= url_for('/lab/'+track.path+'/') %>"><%= track.prompt %></a></h3><% } %>
       <p><%= track.intro %></p>
       <div class="goal" hidden>
