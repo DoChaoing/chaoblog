@@ -1,0 +1,9 @@
+<% const subjects = searchable ? Object.entries(site.data.tracks).filter(([, t]) => t.posts.includes(item.slug)) : []; -%>
+<a class="entry" href="<%= url_for(item.path) %>"
+  <% if (searchable) { %>data-tracks="<%= subjects.map(([key]) => key).join(' ') %>"
+  data-key="<%= [item.description, ...item.tags.map(t => t.name), ...subjects.flatMap(([, t]) => [t.name, t.title])].join(' ') %>"<% } %>>
+  <time datetime="<%= item.date.toISOString() %>"><%= item.date.format('YYYY.MM.DD') %></time>
+  <strong><%- partial('title', {title:item.title}) %></strong>
+  <small><%= item.categories.map(c => c.name).join(' / ') %></small>
+  <span aria-hidden="true">↗</span>
+</a>

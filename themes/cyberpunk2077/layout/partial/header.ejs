@@ -1,11 +1,11 @@
 <header class="mast">
   <div class="wrap">
-    <a class="brand" href="<%= url_for('/') %>"><img width="44" height="36" src="<%= url_for('/mark.svg') %>?v=2" alt=""><span><%= config.title %></span></a>
+    <a class="brand" aria-label="<%= config.title %> 首页" href="<%= url_for('/') %>"><img width="44" height="36" src="<%= url_for('/mark.svg') %>?v=2" alt=""><span><%= config.title %></span></a>
     <nav aria-label="主导航">
-      <a href="<%= url_for('/') %>" <%- is_home() ? 'aria-current="page"' : '' %>>首页</a>
+      <a class="home-link" href="<%= url_for('/') %>" <%- is_home() ? 'aria-current="page"' : '' %>>首页</a>
       <% for (const [name, url] of Object.entries(theme.navigation)) { %>
         <% const here = page.track ? `/${page.track}/` : '/'+page.path.replace(/index\.html$/, ''); %>
-        <a href="<%= url_for(url) %>" <%- here === url ? 'aria-current="page"' : '' %>><%= name %></a>
+        <a href="<%= url_for(url) %>"<%- here === url ? ' aria-current="page"' : '' %>><%= name %></a>
       <% } %>
     </nav>
     <div class="actions">

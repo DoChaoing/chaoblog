@@ -6,18 +6,17 @@
   
   <main class="site-main">
     <div class="container">
-      <%- partial('partial/article', {post: page, index: false}) %>
-      
-      <!-- 上一篇/下一篇導航 -->
-      <nav class="post-nav">
+      <%- partial('partial/article', {post: page}) %>
+
+      <nav class="post-nav" aria-label="相邻文章">
         <% if (page.prev) { %>
           <a href="<%- url_for(page.prev.path) %>" class="prev">
-            ← <%= page.prev.title %>
+            <small>← 上一篇</small><%= page.prev.title %>
           </a>
         <% } %>
         <% if (page.next) { %>
           <a href="<%- url_for(page.next.path) %>" class="next">
-            <%= page.next.title %> →
+            <small>下一篇 →</small><%= page.next.title %>
           </a>
         <% } %>
       </nav>

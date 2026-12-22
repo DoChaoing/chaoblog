@@ -5,18 +5,28 @@
   <%- partial('partial/header') %>
   
   <main class="site-main">
-    <div class="container">
+    <div class="container listing">
       <h1 class="archive-title"><%= page.tag ? '#' + page.tag : '文章总览' %></h1>
       
       <% if (!page.tag && !page.year && page.current === 1) { %>
         <div class="catalog">
-          <label hidden>搜索标题、标签或摘要<input type="search" placeholder="例如：工具、KV Cache、Pulsar"></label>
-          <p role="status" class="post-meta"></p>
-          <% site.posts.sort('date',-1).each(post => { %>
-            <a href="<%= url_for(post.path) %>" class="archive-post" data-key="<%= (post.description || '') + ' ' + post.tags.map(t => t.name).join(' ') %>">
-              <time><%= post.date.format('YYYY.MM.DD') %></time><span><%= post.title %></span>
-            </a>
-          <% }) %>
+          <div class="catalog-tools" hidden>
+            <label class="search-field">
+              <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>
+              <input type="search" aria-label="搜索标题、分类、标签或摘要" placeholder="搜索标题、分类、标签或摘要">
+            </label>
+            <select aria-label="筛选专题">
+              <option value="">全部专题</option>
+              <%_ Object.entries(site.data.tracks).forEach(([key, t]) => { %>
+                <option value="<%= key %>"><%= t.title %></option>
+              <%_ }) %>
+              <option value="other">其他文章</option>
+            </select>
+          </div>
+          <div class="catalog-head"><span role="status">共 <%= site.posts.length %> 篇</span><span>按发布时间倒序</span></div>
+          <%_ site.posts.sort('date',-1).each(post => { %>
+            <%- partial('partial/entry', {item:post, searchable:true}) %>
+          <%_ }) %>
         </div>
       <% } else { %>
       <% if (page.posts.length) { %>
@@ -29,12 +39,7 @@
             <div class="archive-year">
               <h2 class="year-title animate-fade-in-left"><%= year %></h2>
           <% } %>
-          <article class="archive-post scroll-animate">
-            <time datetime="<%= post.date.toISOString() %>">
-              <%= post.date.format('MM-DD') %>
-            </time>
-            <a href="<%- url_for(post.path) %>"><%= post.title %></a>
-          </article>
+          <%- partial('partial/entry', {item:post, searchable:false}) %>
         <% }); %>
         </div>
       <% } else { %>

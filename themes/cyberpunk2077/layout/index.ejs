@@ -30,12 +30,7 @@
     <section id="notes">
       <div class="section-title"><h2>研究笔记</h2><small>NOTES</small><a href="<%= url_for('/archives/') %>">全部 <%= site.posts.length %> 篇 →</a></div>
       <% site.posts.sort('date', -1).slice(0, 8).forEach(post => { %>
-        <a class="entry" href="<%= url_for(post.path) %>">
-          <time><%= post.date.format('YYYY.MM.DD') %></time>
-          <strong><%= post.title %></strong>
-          <small><%= post.track ? site.data.tracks[post.track].name : post.categories.first().name %></small>
-          <span>↗</span>
-        </a>
+        <%- partial('partial/entry', {item:post, searchable:false}) %>
       <% }) %>
     </section>
     <%- partial('partial/faults') %>

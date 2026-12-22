@@ -60,6 +60,33 @@ def check(page):
     for query, n in [("smolagents", 1), ("xxx-no-matches", 0), ("", count)]:
         search.fill(query)
         assert page.locator(".catalog a:visible").count() == n
+    topic = page.locator(".catalog select")
+    for key in cases:
+        topic.select_option(key)
+        rows = page.locator(".catalog a:visible")
+        assert rows.count() > 0
+        assert rows.evaluate_all("(xs, k) => xs.every(x => x.dataset.tracks.split(' ').includes(k))", key)
+        assert rows.locator("strong").first.is_visible()
+    search.fill("smolagents")
+    assert page.locator(".catalog a:visible").count() == 0
+    topic.select_option("agent")
+    assert page.locator(".catalog a:visible").count() == 1
+    page.locator(".catalog a:visible").click()
+    chapter = page.locator(".toc a").first
+    chapter.click()
+    page.wait_for_selector(".toc a[aria-current=location]")
+    assert chapter.get_attribute("aria-current") == "location"
+    page.set_viewport_size({"width":390, "height":840})
+    page.locator(".outline:not([open]) summary").click()
+    chapter.click()
+    assert not page.locator(".outline").evaluate("el => el.open")
+    assert 0 <= page.locator(".post-content h2[id]").first.bounding_box()["y"] < 100
+    long_code = page.locator(".code-wrap:has(.wrap-code:visible)").first
+    text = long_code.locator("code").text_content()
+    long_code.locator(".wrap-code").click()
+    assert long_code.locator("pre").evaluate("el => el.scrollWidth <= el.clientWidth")
+    long_code.locator(".copy-code").click()
+    assert page.evaluate("window.copied") == text
     for width in (320, 390, 768, 820, 1280):
         page.set_viewport_size({"width":width, "height":840})
         for path in ["", "lab", "archives", *cases, *["lab/"+x[0] for x in cases.values()]]:
@@ -67,7 +94,7 @@ def check(page):
             page.evaluate("document.fonts.ready")
             assert page.evaluate("document.documentElement.scrollWidth") <= width, (width, path)
     assert not errors, errors
-    print(f"OK: 8 challenges and sharing, 11 fault selections, code copy, {count} posts, 5 viewport widths.")
+    print(f"OK: 8 challenges and sharing, 11 fault selections, outline links, code wrap and copy, topic filters, {count} posts, 5 viewport widths.")
 
 
 with sync_playwright() as pw:
@@ -76,4 +103,10 @@ with sync_playwright() as pw:
     page = browser.new_page(java_script_enabled=False)
     page.goto(origin + "/lab/")
     assert page.locator(".case:visible").count() == 4
+    page.goto(origin + "/archives/")
+    assert not page.locator(".catalog-tools").is_visible()
+    assert page.locator(".catalog a:visible").count() > 0
+    page.goto(origin + "/lab/agent-steps/")
+    page.locator(".outline summary").click()
+    assert page.locator(".toc a").first.is_visible()
     browser.close()

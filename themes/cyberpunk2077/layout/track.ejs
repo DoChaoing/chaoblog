@@ -17,7 +17,7 @@
         <% track.posts.forEach((slug, i) => {
           const item = site.posts.findOne({slug});
           if (!item) throw new Error(`Unknown article: ${slug}`); %>
-          <a class="route-item" href="<%= url_for(item.path) %>"><small><%= String(i+1).padStart(2, '0') %></small><div><strong><%= item.title %></strong><p><%= item.description %></p></div><span>↗</span></a>
+          <a class="route-item" href="<%= url_for(item.path) %>"><small><%= String(i+1).padStart(2, '0') %></small><div><strong><%- partial('partial/title', {title:item.title}) %></strong><p><%= item.description %></p></div><span aria-hidden="true">↗</span></a>
         <% }) %>
       </section>
     <% } else { %>
