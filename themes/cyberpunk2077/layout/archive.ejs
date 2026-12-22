@@ -8,6 +8,17 @@
     <div class="container">
       <h1 class="archive-title"><%= page.tag ? '#' + page.tag : '文章总览' %></h1>
       
+      <% if (!page.tag && !page.year && page.current === 1) { %>
+        <div class="catalog">
+          <label hidden>搜索标题、标签或摘要<input type="search" placeholder="例如：工具、KV Cache、Pulsar"></label>
+          <p role="status" class="post-meta"></p>
+          <% site.posts.sort('date',-1).each(post => { %>
+            <a href="<%= url_for(post.path) %>" class="archive-post" data-key="<%= (post.description || '') + ' ' + post.tags.map(t => t.name).join(' ') %>">
+              <time><%= post.date.format('YYYY.MM.DD') %></time><span><%= post.title %></span>
+            </a>
+          <% }) %>
+        </div>
+      <% } else { %>
       <% if (page.posts.length) { %>
         <% var last; %>
         <% page.posts.each(function(post) { %>
@@ -40,6 +51,7 @@
             end_size: 1
           }) %>
         </nav>
+      <% } %>
       <% } %>
     </div>
   </main>

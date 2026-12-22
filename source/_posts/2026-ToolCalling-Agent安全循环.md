@@ -7,78 +7,86 @@ tags:
   - Agent
   - Tool Calling
   - Python
-description: 不依赖复杂 Agent 框架，实现工具定义、参数校验、执行白名单、循环上限、日志和失败处理。
+description: 用 Python 标准库实现只读工具循环。逐批校验工具、参数和权限，用断言检查未知工具、越权读取和超额调用。
 ---
 
 Tool Calling 不是模型直接执行函数。模型只生成“希望调用哪个工具、参数是什么”，真正执行工具的是你的程序。这条边界决定了 Agent 能否被控制和审计。
 
-## 最小工具集合
+## 一批里有一条越权调用，前一条执行吗？
 
-第一版只提供两个只读工具：搜索笔记和读取单篇笔记。
+假设用户只能看团队 A 的笔记。模型同一轮提议读取两篇，第一篇属于 A，第二篇属于 B。这里选一条明确的规则：**整批先校验，有一条不合格就全部拒绝**。这样下一轮不会拿着不完整的资料误以为查询已经成功。这条规则只适用于此处的只读任务。
 
-```python
-def search_notes(query: str) -> list[dict]:
-    """Search note metadata by query."""
-    ...
-
-def get_note(note_id: str) -> dict:
-    """Read one note by its public identifier."""
-    ...
-```
-
-不要一开始提供删除文件、发送邮件或执行任意命令。工具越少，越容易写清楚参数、权限和测试。
-
-## 一个完整执行循环
-
-```text
-用户消息
-  -> 模型选择工具
-  -> 程序校验工具名与参数
-  -> 执行工具
-  -> 将结果作为 tool 消息加入历史
-  -> 模型决定继续调用或给出答案
-```
-
-Ollama 当前官方工具调用文档覆盖单工具、并行工具和多轮 Agent loop。无论使用哪个 SDK，程序都应维护明确的工具注册表。
+把下面代码保存为 `loop.py`，用 Python 3.9+ 运行。`decide(history)` 是模型适配器的接口：返回文字代表结束，列表代表一批已解析的工具请求。内置脚本让每次测试都能精确复现相同的提议。
 
 ```python
-TOOLS = {
-    "search_notes": search_notes,
-    "get_note": get_note,
-}
+NOTES = {"a1": ("A", "提交成功后再 ACK"), "b1": ("B", "内部资料")}
 
-for step in range(3):
-    response = chat(model=MODEL, messages=messages, tools=list(TOOLS.values()))
-    messages.append(response.message)
+def loop(decide, tenant, budget=2):
+    history, audit = [], []
+    for step in range(1, 4):
+        proposal = decide(history)
+        if isinstance(proposal, str) and proposal.strip():
+            return "done", proposal, audit
+        if not isinstance(proposal, list) or not proposal:
+            return "bad_format", None, audit
+        if len(proposal) > budget:
+            return "over_budget", None, audit
+        checked = []
+        for call in proposal:
+            if not isinstance(call, dict) or set(call) != {"name", "args"}:
+                return "bad_format", None, audit
+            if call["name"] != "get_note":
+                return "unknown_tool", None, audit
+            args = call["args"]
+            if not isinstance(args, dict) or set(args) != {"note_id"}:
+                return "bad_args", None, audit
+            key = args["note_id"]
+            if not isinstance(key, str) or not 1 <= len(key) <= 32:
+                return "bad_args", None, audit
+            if key not in NOTES or NOTES[key][0] != tenant:
+                return "unavailable", None, audit
+            checked.append(key)
+        budget -= len(checked)
+        for key in checked:
+            history.append({"note_id": key, "text": NOTES[key][1][:256]})
+            audit.append((step, "get_note", "ok"))
+    return "step_limit", None, audit
 
-    if not response.message.tool_calls:
-        return response.message.content
+def get(key):
+    return {"name": "get_note", "args": {"note_id": key}}
 
-    for call in response.message.tool_calls:
-        function = TOOLS.get(call.function.name)
-        if function is None:
-            raise UnknownTool(call.function.name)
-        result = function(**call.function.arguments)
-        messages.append({
-            "role": "tool",
-            "tool_name": call.function.name,
-            "content": json.dumps(result, ensure_ascii=False),
-        })
+def scripted(*actions):
+    stream = iter(actions)
+    return lambda history: next(stream)
 
-raise StepLimitExceeded("Agent 超过最大执行步数")
+ok = loop(lambda h: h[0]["text"] if h else [get("a1")], "A")
+assert ok == ("done", "提交成功后再 ACK", [(1, "get_note", "ok")])
+for bad, reason in [
+    (get("b1"), "unavailable"),
+    (get(42), "bad_args"),
+    ({"name": "get_note", "args": {"note_id": "a1", "tenant": "B"}}, "bad_args"),
+    ({"name": "delete_note", "args": {}}, "unknown_tool"),
+]:
+    assert loop(scripted([get("a1"), bad]), "A") == (reason, None, [])
+assert loop(scripted([get("a1")] * 3), "A") == ("over_budget", None, [])
+assert loop(lambda h: [get("a1")], "A", budget=3)[0] == "step_limit"
+print(ok)
 ```
 
-## 参数必须由程序验证
+留意失败用例最后的 `[]`。即使第一条合法，第二条非法时也没有一次成功读取。把第二个循环里的执行代码移到第一个循环中，测试就能抓到这次退化。`audit` 只记录成功读取，返回的状态单独说明拒绝原因。
 
-工具描述不是安全边界。使用 Pydantic 或 JSON Schema 验证类型、长度、枚举和格式；再做业务授权，例如当前用户是否有权读取这个 `note_id`。
+## 换成真实模型时，边界放在哪里
+
+`tenant` 由认证上下文传入。即使模型拿到了一个格式正确的 ID，也必须在实际读数据时按租户过滤。示例用静态字典；数据库实现可用 `WHERE tenant_id = :tenant AND id = :id`，在一次查询里完成授权过滤和读取。把不存在与无权访问都映射为 `unavailable`。
+
+将适配器接入真实 SDK 时，保存模型原始的工具请求，按协议关联每个调用的 ID 和工具结果，再发给下一轮。示例的 `history` 只是本地业务结果，不能原样作为供应商的消息数组。切换到写工具还要另做[操作确认和幂等](/lab/agent-retry/)；整批校验不保证执行时的事务原子性。
 
 模型生成的路径、URL、SQL 和命令都应视为不可信输入。
 
 ## 设置资源上限
 
-至少限制：
+上面的三个生成步骤和两个读取名额相互独立。可以在 [smolagents 实验](/lab/agent-steps/#play) 里看到同时放大每轮请求数的效果。接入外部服务时还要限制：
 
-- 最大循环步数；
 - 单工具超时；
 - 单次返回数据大小；
 - 并行工具数量；
@@ -92,21 +100,9 @@ raise StepLimitExceeded("Agent 超过最大执行步数")
 
 有了完整记录，才能回答“为什么调用了这个工具”和“失败发生在哪一步”。
 
-## 测试场景
-
-1. 正常搜索后读取笔记；
-2. 模型请求不存在的工具；
-3. 参数类型错误；
-4. 工具超时；
-5. 连续重复同一个调用；
-6. 用户诱导读取无权限数据；
-7. 达到最大步骤后仍未结束。
-
-这些测试比展示一次成功对话更能说明 Agent 的工程质量。
+这段程序没有网络调用，也没有覆盖超时、并发撤权和审计持久化。可以继续做一个测试：让读取超时，区分「未开始」「已发出但结果未知」和「已完成」。这三种状态对写操作的意义见[恢复实验](/lab/agent-recovery/)。
 
 ## 官方资料
 
 - [Ollama：Tool calling](https://docs.ollama.com/capabilities/tool-calling)
 - [OpenAI API：Function calling](https://platform.openai.com/docs/guides/function-calling)
-
-Agent 的核心不是“自主”，而是模型选择能力与程序控制边界之间的协议。

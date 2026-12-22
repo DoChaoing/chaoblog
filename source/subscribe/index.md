@@ -1,6 +1,6 @@
 ---
 title: 订阅 Chao Lab
-description: 用 RSS 阅读器接收新的 AI 系统故障实验和工程笔记。
+description: 用 RSS 阅读器接收智能体、系统架构、检索和推理的实验与工程笔记。
 layout: page
 ---
 
@@ -10,7 +10,16 @@ layout: page
 
 在阅读器里选择「添加订阅」，粘贴上方地址即可。也可以[直接查看 Atom 文件](/atom.xml)。
 
-## 从这组实验开始
+## 最近的实验
+
+阅读器里可以直接读实验过程和对照数据。想动手改参数，请从文章标题回到网站，或进入[交互实验室](/lab/)。
+
+- [Agent：步数上限为什么管不住查询次数](/lab/agent-steps/)
+- [Systems：应用循环和 SDK 叠加，四次尝试变十二次发送](/lab/retry-budget/)
+- [Retrieval：命中率没变，哪道题悄悄退化了](/lab/retrieval-evidence/)
+- [Inference：算出缓存容量，再检查增量解码的掩码](/lab/kv-budget/)
+
+## 一张工单的三次故障
 
 [Agent 重启后，日志里那次工具调用到底执行了吗？](/lab/agent-recovery/) · 四个退出点、三种恢复策略，用两份数据库核对执行结果。
 

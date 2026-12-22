@@ -1,6 +1,9 @@
 <footer class="foot">
   <div class="wrap">
     <span>© <%= new Date().getFullYear() %> <%= config.author %> · Built with <a href="https://hexo.io/">Hexo</a></span>
+    <a href="<%= url_for('/archives/') %>">全部文章</a>
+    <a href="<%= url_for('/series/') %>">专题路线</a>
+    <a href="<%= url_for('/projects/') %>">开源项目</a>
     <a href="<%= url_for('/ai-learning/') %>">AI 学习</a>
     <a href="<%= url_for('/interview/') %>">AI 面试</a>
     <a href="<%= theme.social.GitHub %>">GitHub ↗</a>

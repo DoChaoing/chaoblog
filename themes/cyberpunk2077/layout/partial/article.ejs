@@ -1,3 +1,4 @@
+<% const tracks = Object.entries(site.data.tracks).filter(([, t])=>t.posts.includes(post.slug)); %>
 <article class="post hover-lift">
   <header class="post-header">
     <h1 class="post-title">
@@ -17,6 +18,9 @@
           <a href="<%- url_for(cat.path) %>"><%= cat.name %></a>
         <% }); %>
       <% } %>
+      <% tracks.forEach(([key, t]) => { %>
+        · <a href="<%= url_for('/'+key+'/') %>"><%= t.title %> ↗</a>
+      <% }) %>
     </div>
   </header>
   
@@ -53,7 +57,11 @@
       <p><%= excerpt %></p>
       <a href="<%- url_for(post.path) %>" class="read-more">继续阅读 →</a>
     <% } else { %>
-      <%- post.content %>
+      <% if (post.track && post.content.includes('<!-- bench -->')) { const chunks = post.content.split('<!-- bench -->'); %>
+        <%- chunks[0] %>
+        <%- partial('workbench', {selected:post.track, embedded:true}) %>
+        <%- chunks[1] %>
+      <% } else { %><%- post.content %><% } %>
     <% } %>
   </div>
   
@@ -74,7 +82,11 @@
     <% } %>
     <div class="links">
       <a class="primary" href="<%= url_for('/subscribe/') %>">订阅更新 <span>↗</span></a>
-      <a href="<%= url_for(path.some(([label,url]) => label.startsWith('LAB') && current === url) ? '/#'+current.split('/')[1] : '/#experiment') %>">查看实验回放 →</a>
+      <% if (post.track) { %>
+        <a href="<%= url_for('/'+post.track+'/') %>">继续阅读该专题 →</a>
+      <% } else { %>
+        <a href="<%= url_for(path.some(([label,url]) => label.startsWith('LAB') && current === url) ? '/#'+current.split('/')[1] : '/lab/') %>">查看实验 →</a>
+      <% } %>
     </div>
   <% } %>
   <% if (!index && post.tags && post.tags.length) { %>

@@ -1,0 +1,45 @@
+<% const tracks = Object.entries(site.data.tracks); %>
+<section class="bench <%= embedded ? 'inline-bench' : '' %>" id="play" aria-label="交互实验" data-selected="<%= selected || '' %>">
+  <div class="bench-head">
+    <h2><%= embedded ? '动手验证' : '实验台' %></h2>
+    <% if (!selected) { %>
+      <div class="switches" role="group" aria-label="切换实验" hidden>
+        <% tracks.forEach(([key, track]) => { %>
+          <button type="button" data-switch="<%= key %>" aria-controls="case-<%= key %>"><%= track.name %></button>
+        <% }) %>
+      </div>
+    <% } %>
+    <span class="progress" hidden></span>
+  </div>
+  <% tracks.forEach(([key, track], index) => { if (selected && key !== selected) return; %>
+  <div id="case-<%= key %>" class="case" data-case="<%= key %>">
+    <div class="copy">
+      <div class="eyebrow">LAB 00<%= 4 + index %> <b>/</b> <%= track.title %></div>
+      <% if (!embedded) { %><h3><a href="<%= url_for('/lab/'+track.path+'/') %>"><%= track.prompt %></a></h3><% } %>
+      <p><%= track.intro %></p>
+      <div class="goal" hidden>
+        <div role="group" aria-label="挑战难度">
+          <button type="button" data-level="0" data-task="<%= track.target %>">挑战</button>
+          <button type="button" data-level="1" data-task="<%= track.advanced %>">进阶</button>
+        </div>
+        <span></span>
+      </div>
+      <div class="links">
+        <% if (!embedded) { %><a href="<%= url_for('/lab/'+track.path+'/') %>">读实验笔记 <span>→</span></a><% } %>
+        <% if (!selected) { %><a href="<%= url_for('/'+key+'/') %>">进入专题 <span>↗</span></a>
+        <% } else { %><a href="<%= url_for('/lab/files/'+track.code) %>" download>下载源码 <span>↓</span></a><% } %>
+      </div>
+    </div>
+    <div class="console" hidden>
+      <div class="console-bar"><small><%= track.type %></small><button type="button" class="reset">重置</button><button type="button" class="share">复制参数链接</button></div>
+      <div class="inputs"></div>
+      <div class="viz"></div>
+      <div class="result-text" role="status"></div>
+      <details class="compare"><summary>查看对照</summary><div></div></details>
+    </div>
+  </div>
+  <% }) %>
+  <noscript>交互计算需要启用 JavaScript。实验笔记中保留了对照表和复现命令。</noscript>
+</section>
+<script defer src="<%= url_for('/lab/files/bench.js') %>?v=1"></script>
+<script defer src="<%= url_for('/js/play.js') %>?v=1"></script>

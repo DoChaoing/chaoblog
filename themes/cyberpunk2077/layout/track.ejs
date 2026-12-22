@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="<%= config.language %>">
+<%- partial('partial/head') %>
+<body>
+  <%- partial('partial/header') %>
+  <% const track = site.data.tracks[page.track]; %>
+  <main class="wrap home">
+    <header class="track-head">
+      <div class="eyebrow"><%= track ? track.name.toUpperCase() : 'CHAO LAB' %> / <%= track ? track.focus : 'PLAYGROUND' %></div>
+      <h1><%= track ? track.title : '交互实验室' %><span>.</span></h1>
+      <%- page.content %>
+    </header>
+    <%- partial('partial/workbench',{selected:page.track || null, embedded:false}) %>
+    <% if (track) { %>
+      <section id="notes">
+        <div class="section-title"><h2>阅读路线</h2><small><%= track.name.toUpperCase() %></small><a href="<%= url_for('/archives/') %>">文章归档 →</a></div>
+        <% track.posts.forEach((slug, i) => {
+          const item = site.posts.findOne({slug});
+          if (!item) throw new Error(`Unknown article: ${slug}`); %>
+          <a class="route-item" href="<%= url_for(item.path) %>"><small><%= String(i+1).padStart(2, '0') %></small><div><strong><%= item.title %></strong><p><%= item.description %></p></div><span>↗</span></a>
+        <% }) %>
+      </section>
+    <% } else { %>
+      <%- partial('partial/faults') %>
+    <% } %>
+    <%- partial('partial/invite') %>
+  </main>
+  <%- partial('partial/footer') %>
+</body>
+</html>

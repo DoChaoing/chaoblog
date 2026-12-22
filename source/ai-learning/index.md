@@ -28,7 +28,7 @@ description: 从零基础、大模型原理到 AI 应用、RAG、Agent 和推理
 
 - [AI 学习路线](/categories/AI-学习路线/)：学习顺序、资料选择和阶段目标；
 - [AI 应用实战](/categories/AI-应用实战/)：Python、API、RAG 和 Agent 项目；
-- [专题路线](/series/)：未来持续建设的 RAG、Agent 与推理部署系列；
+- [专题路线](/series/)：智能体工程、AI 系统架构、检索与推理的四组实验；
 - [项目实战](/projects/)：已发布成果、当前项目与验证标准。
 
 ## AI 学习路线：5 篇核心文章

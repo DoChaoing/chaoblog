@@ -7,21 +7,66 @@ tags:
   - RAG
   - Python
   - 向量检索
-description: 从文档切分、Embedding、检索、引用到 Recall@k 评测，实现一个能解释失败原因的最小 RAG 系统。
+description: 用 Python 标准库实现段落检索、带来源的摘录和拒答。再替换检索器或模型，追踪失败发生在哪一步。
 ---
 
-学习 RAG 时，最重要的不是先接聊天模型，而是先证明检索能找到正确资料。框架可以减少代码，但也容易把切分、索引和召回错误藏在链式调用后面。
+「什么时候 ACK？」和「什么时候确认消息？」意思很接近。我用同一份文档跑了这两个问题，前者找到答案，后者却拒答了。下面保留这个失败用例，作为替换检索器时的验收题。
 
 ## 最小系统边界
 
-第一版只处理一组 Markdown 文档，并实现：
+先用标准库跑通可评测的检索和引用，再接生成模型。离线基线直接摘录原文，便于区分检索错误和模型改写错误。
 
 ```text
-文档 -> 切分 -> Embedding -> 向量索引
-问题 -> Embedding -> Top-k 检索 -> 返回片段和来源
+文档 → 按空行切段 → 二元字符集合
+问题 → 计算交集 → Top-k 检索 → 摘录 / 拒答 → 可选生成
 ```
 
-先不生成答案。检索结果稳定后，再把片段交给模型。
+## 一个可执行的基线
+
+将下面的代码保存为 `mini_rag.py`，执行 `python3 mini_rag.py`。它使用 Python 3.9+。去掉空白，把英文转为小写，再提取相邻两个字符。查询至少命中两个不同的二元组才接受；这个阈值仅用于展示拒答。
+
+```python
+import re
+
+docs = {
+    "queue.md": "工单提交成功之后再 ACK。\n\n提前 ACK 会有丢单风险。",
+    "model.md": "缓存显存随序列长度增长。",
+}
+chunks = {f"{file}:{n}": text for file, doc in docs.items()
+          for n, text in enumerate(doc.split("\n\n"), 1)}
+
+def grams(text):
+    s = re.sub(r"\s+", "", text.lower())
+    return {s[i:i+2] for i in range(len(s)-1)}
+
+def search(question, k=2):
+    query = grams(question)
+    ranked = sorted(((-len(query & grams(t)), key) for key, t in chunks.items()))
+    return [key for score, key in ranked if -score >= 2][:k]
+
+def answer(question, k=2):
+    ids = search(question, k)
+    if not ids:
+        return "证据不足"
+    return "\n".join(f"[{i}] {chunks[i]}" for i in ids)
+
+if __name__ == "__main__":
+    cases = [
+        ("什么时候 ACK？", {"queue.md:1"}),
+        ("什么时候确认消息？", {"queue.md:1"}),
+        ("缓存显存与序列长度？", {"model.md:1"}),
+    ]
+    for q, gold in cases:
+        ids = set(search(q))
+        print(q, answer(q), "Recall@2 =", len(ids & gold) / len(gold))
+    assert search("什么时候 ACK？", 1) == ["queue.md:1"]
+    assert answer("什么时候确认消息？") == "证据不足"
+    assert answer("退款时限？") == "证据不足"
+```
+
+这三道题的 Recall@2 依次为 `1、0、1`。但第一题也有隐患：两个段落都只命中 `ac` 和 `ck`，正确段落排在前面靠的是 ID 字典序。交换两个段落的位置再看 `answer("什么时候 ACK？", 1)`，排名第一的摘录就只讲了风险。
+
+先修第二题：在检索前把「确认消息」替换成领域词「ACK」，然后重新运行。这个规则能解决这一道题，仍然无法解决第一题的同分问题。保留原始查询和改写查询各自的结果，才能判断改写是否伤到了其他问题。
 
 ## 文档切分要保存来源
 
@@ -36,24 +81,7 @@ description: 从文档切分、Embedding、检索、引用到 Recall@k 评测，
 
 固定字符数切分可以作为基线，但标题、段落和代码块边界通常比任意位置更有意义。重叠能减少信息被边界切断的问题，也会增加重复召回和索引体积。
 
-## 检索接口应该足够简单
-
-```python
-from dataclasses import dataclass
-
-@dataclass
-class SearchHit:
-    chunk_id: str
-    text: str
-    source: str
-    score: float
-
-def search(query: str, top_k: int = 5) -> list[SearchHit]:
-    query_vector = embedder.encode(query)
-    return vector_store.search(query_vector, top_k=top_k)
-```
-
-把 Embedding 和向量库放在接口后面，便于替换方案时保持评测流程不变。
+加入 Embedding 时保持 `search(question, k)` 仍返回有序片段 ID。在入库时编码文档，在查询时用匹配的查询编码器取向量；换模型或改变切分后重建索引，并更新标注。不同检索器的分数尺度不同，不能原样复用上面的阈值。
 
 ## 用问题集评测检索
 
@@ -67,17 +95,30 @@ def search(query: str, top_k: int = 5) -> list[SearchHit]:
 
 ## 再加入答案生成
 
-Prompt 明确要求：只能根据提供片段回答；证据不足就说明不知道；每个关键结论附来源 ID。返回结果包含：
+如果已有本地 Ollama 服务和模型，把下面的代码放进同目录的 `generate.py`，将 `OLLAMA_MODEL` 环境变量设为已经下载的模型名。这个可选步骤不计入上述离线结果。
 
-```json
-{
-  "answer": "...",
-  "citations": ["api-timeout-01"],
-  "retrieved_chunks": ["..."]
-}
+```python
+import json, os, re, urllib.request
+from mini_rag import answer, search
+
+def generate(question):
+    allowed = set(search(question))
+    if not allowed:
+        return "证据不足"
+    prompt = ("仅根据材料回答，每个结论引用 [文件名:段号]，材料不足就回答证据不足。"
+              f"\n材料：\n{answer(question)}\n问题：{question}")
+    body = {"model": os.environ["OLLAMA_MODEL"], "prompt": prompt, "stream": False}
+    req = urllib.request.Request("http://127.0.0.1:11434/api/generate",
+        data=json.dumps(body).encode(), headers={"Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=60) as resp:
+        text = json.load(resp)["response"]
+    refs = set(re.findall(r"\[([^\]]+)\]", text))
+    return text if refs and refs <= allowed else "证据不足"
+
+print(generate("什么时候 ACK？"))
 ```
 
-引用存在不代表引用支持结论，还要检查 citation correctness。
+这里仅验证至少一个引用存在，且所有引用都在候选集合里。假如模型回答「必须先 ACK 再提交 [queue.md:1]」，这个校验仍会通过。引用内容是否真的支持结论，需要逐条评估。还可以打开[十个片段的交互实验](/lab/retrieval-evidence/#play)，观察命中率不变但证据缺失的情况。
 
 ## 什么时候加入混合检索和重排
 

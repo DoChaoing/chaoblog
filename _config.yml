@@ -4,8 +4,8 @@
 
 # Site
 title: Chao Lab
-subtitle: '分布式系统与 AI 工程'
-description: '十年 Java 开发，主要做系统架构。用可复现的故障实验研究 Agent 工具调用、消息重投和进程恢复。'
+subtitle: 'AI 系统工程'
+description: 'Chao 的 AI 系统工程笔记。沿着开源代码研究智能体、系统架构、检索和推理，在浏览器里动手验证每个结论。'
 keywords:
   - AI
   - Machine Learning
@@ -37,6 +37,7 @@ category_dir: categories
 code_dir: downloads/code
 i18n_dir: :lang
 skip_render:
+  - lab/files/**
 
 # Writing
 new_post_name: :title.md # File name of new posts

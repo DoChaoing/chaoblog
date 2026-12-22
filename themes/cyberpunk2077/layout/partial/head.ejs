@@ -1,7 +1,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <% const title = page.title ? `${page.title} · ${config.title}` : `${config.title} · ${config.subtitle}`; %>
+  <% const label = page.title || (page.tag ? '#'+page.tag : page.category || (page.archive && '文章总览'));
+     const title = label ? `${label} · ${config.title}` : `${config.title} · ${config.subtitle}`; %>
   <title><%= title %></title>
   <meta name="description" content="<%= page.description || config.description %>">
   <meta property="og:title" content="<%= title %>">
@@ -9,9 +10,9 @@
   <meta name="theme-color" content="#0c0d0f">
   <meta property="og:image" content="<%= full_url_for('/lab-assets/cover.png') %>">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="canonical" href="<%= full_url_for(page.path || '') %>">
+  <link rel="canonical" href="<%= full_url_for((page.path || '').replace(/index\.html$/, '')) %>">
   <link rel="alternate" type="application/atom+xml" title="<%= config.title %>" href="<%= url_for('/atom.xml') %>">
   <link rel="icon" href="<%= url_for('/mark.svg') %>">
-  <link rel="stylesheet" href="<%= url_for('/css/lab.css') %>">
-  <script defer src="<%= url_for('/js/lab.js') %>"></script>
+  <link rel="stylesheet" href="<%= url_for('/css/lab.css') %>?v=4">
+  <script defer src="<%= url_for('/js/lab.js') %>?v=4"></script>
 </head>

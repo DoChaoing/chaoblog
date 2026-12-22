@@ -1,0 +1,81 @@
+agent:
+  name: Agent
+  title: 智能体工程
+  focus: 执行循环、工具调用、上下文与记忆
+  prompt: Agent 只走两步，为什么查了六次？
+  intro: 一轮生成可以发起多次工具调用。试着调高步数上限，观察最后一次生成的用途。
+  target: 正常提交答案，恰好执行 6 次查询。
+  advanced: 让模型生成 5 次，执行 12 次查询，最后仍未正常交卷。
+  type: smolagents / 离线回放
+  path: agent-steps
+  code: steps.py
+  posts:
+    - lab-004-agent-steps
+    - 2026-ToolCalling-Agent安全循环
+    - 2026-MCP入门-协议与第一个MCP工具
+    - 2026-给Agent设定目标-验收标准与自动循环
+    - 2026-Agent长期记忆-从文件到mem0与Zep
+    - 2026-SubAgent-上下文管理的艺术
+    - 2026-AI面试-Agent
+    - 2026-ClaudeCode入门-安装认证与权限
+    - 2026-ClaudeCode常用技巧-CLAUDE文件与PlanMode
+    - 2026-ClaudeCodeHooks-给Agent立规矩
+    - 2026-ClaudeCodeSkills-定制可复用工作流
+    - 2026-ClaudeCode会话存储-聊天记录存在哪
+systems:
+  name: Systems
+  title: AI 系统架构
+  focus: 调用预算、持久化执行、故障恢复与一致性
+  prompt: 写了四次尝试，怎么发出了十二次请求？
+  intro: 每次业务调用都有自己的 SDK 重试。让服务在第 5 次恢复，再看一次成功背后发了多少请求。
+  target: 让第 5 次请求成功，且最坏情况也只发 5 次。
+  advanced: 让第 5 次请求成功，业务实际调用 2 轮，最坏发 6 次。
+  type: Anthropic SDK / 模拟 429
+  path: retry-budget
+  code: retries.py
+  posts:
+    - lab-005-retry-budget
+    - lab-001-agent-retry
+    - spring-agent-outbox
+    - lab-002-pulsar-ack
+    - lab-003-agent-recovery
+    - 2026-LLMAPI入门-Messages与流式响应
+    - 2026-FastAPI-AI服务
+    - 2026-AI面试-系统设计
+retrieval:
+  name: Retrieval
+  title: 检索与知识工程
+  focus: 切分、排序、证据覆盖与 RAG 评测
+  prompt: 检索命中了，答案怎么还缺一半？
+  intro: 十个片段，四道双证据题。切换按来源去重，观察同一个策略如何帮到第一题，又伤到第二题。
+  target: 在「超时重试」题中，用前 2 条结果找齐两条证据。
+  advanced: 找到一道题：即使 K 增至 3，仍只覆盖一半证据。
+  type: BM25 / 浏览器计算
+  path: retrieval-evidence
+  code: bench.js
+  posts:
+    - lab-006-retrieval-evidence
+    - 2026-不用LangChain实现RAG
+    - 2026-AI面试-RAG
+    - 2026-AI面试-系统设计
+    - 2026-Agent长期记忆-从文件到mem0与Zep
+inference:
+  name: Inference
+  title: 大模型推理
+  focus: 注意力机制、KV Cache、并发与延迟
+  prompt: 留给 KV 的 8 GiB，能同时聊几路？
+  intro: 保持 32 层、每头 128 维、BF16 不变。切换假设的模型结构，估算不同上下文长度下的缓存需求。
+  target: 8 路并发，每路 8K token，恰好占用 8 GiB。
+  advanced: 16 路并发，每路 32K token，仍然不超预算。
+  type: KV Cache / 理论估算
+  path: kv-budget
+  code: bench.js
+  posts:
+    - lab-007-kv-budget
+    - 2026-AI入门-Token到文本生成
+    - 2026-Transformer入门-一次生成流程
+    - 2026-上下文与Token计费-省钱原理
+    - 2026-开源大模型选择指南
+    - 2026-大模型部署与性能调优
+    - 2026-Ollama-Python结构化输出
+    - 2026-AI面试-推理性能

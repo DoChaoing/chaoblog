@@ -1,11 +1,13 @@
 navigation:
-  实验室: /#experiment
-  文章: /archives/
-  项目: /projects/
+  Agent: /agent/
+  Systems: /systems/
+  Retrieval: /retrieval/
+  Inference: /inference/
+  Lab: /lab/
   关于: /about.html
 
 social:
-  GitHub: https://github.com/dochaoing
+  GitHub: https://github.com/DoChaoing
 
 category_descriptions:
   AI 学习路线: 从零基础开始，建立大模型原理、应用与部署的学习顺序

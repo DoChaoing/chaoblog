@@ -3,7 +3,8 @@
     <a class="brand" href="<%= url_for('/') %>"><img width="32" height="32" src="<%= url_for('/mark.svg') %>" alt=""><%= config.title %></a>
     <nav aria-label="主导航">
       <% for (const [name, url] of Object.entries(theme.navigation)) { %>
-        <a href="<%= url_for(url) %>"><%= name %></a>
+        <% const here = page.track ? `/${page.track}/` : '/'+page.path.replace(/index\.html$/, ''); %>
+        <a href="<%= url_for(url) %>" <%- here === url ? 'aria-current="page"' : '' %>><%= name %></a>
       <% } %>
     </nav>
     <div class="actions">
