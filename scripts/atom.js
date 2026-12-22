@@ -14,7 +14,7 @@ hexo.extend.filter.register('after_init', () => {
       const html = post.content
         .replace('<!-- bench -->', `<p><a href="${id}#play">打开交互实验，调整参数 →</a></p>`)
         .replace(/(href|src)="(\/(?!\/)|#)/g, (_, attr, prefix) =>
-          `${attr}="${prefix === '#' ? id+'#' : hexo.config.url}`)
+          `${attr}="${new URL(prefix, id).href}`)
         .replaceAll(']]>', ']]]]><![CDATA[>');
       return entry.replace(/<content>[\s\S]*?<\/content>/,
         () => `<content type="html"><![CDATA[${html}]]></content>`);

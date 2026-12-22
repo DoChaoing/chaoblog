@@ -9,11 +9,11 @@ ORIGIN = "https://dochaoing.github.io"
 
 
 class Page(HTMLParser):
-    def __init__(self, path):
+    def __init__(self, html):
         super().__init__()
         self.ids, self.links = set(), []
         self.feed_cases = []
-        self.feed(path.read_text(encoding="utf-8"))
+        self.feed(html)
 
     def handle_starttag(self, tag, attrs):
         attrs = dict(attrs)
@@ -26,10 +26,21 @@ class Page(HTMLParser):
             self.feed_cases.append(attrs["data-case"])
 
 
-pages = {p.relative_to(ROOT).as_posix(): Page(p) for p in ROOT.rglob("*.html")}
+pages = {p.relative_to(ROOT).as_posix(): Page(p.read_text(encoding="utf-8"))
+         for p in ROOT.rglob("*.html")}
+feed = ElementTree.parse(ROOT / "atom.xml")
+documents = dict(pages)
+for entry in feed.findall("{*}entry"):
+    url = entry.findtext("{*}id")
+    body = Page(entry.findtext("{*}content"))
+    for link in body.links:
+        if link.startswith(ORIGIN):
+            assert link.startswith(ORIGIN + "/"), (url, link)
+        assert not link.startswith(("/", "#")), (url, link)
+    documents["atom.xml#" + url] = body
 errors = []
 count = 0
-for path, page in pages.items():
+for path, page in documents.items():
     for link in page.links:
         parsed = urlsplit(urljoin(f"{ORIGIN}/{path}", link))
         if parsed.hostname != "dochaoing.github.io":
@@ -43,13 +54,13 @@ for path, page in pages.items():
         elif parsed.fragment and dest in pages and unquote(parsed.fragment) not in pages[dest].ids:
             errors.append(f"{path}: missing anchor {link}")
 assert not errors, "\n".join(errors[:30])
-feed = ElementTree.parse(ROOT / "atom.xml")
 urls = {x.get("href") for x in feed.findall("{*}entry/{*}link")}
 for entry in feed.findall("{*}entry"):
     content = entry.find("{*}content")
     assert content.get("type") == "html", entry.findtext("{*}id")
     if entry.findtext("{*}id").endswith("/lab/agent-steps/"):
         assert "observed.json\npython3" in content.text and "/agent-steps/#play" in content.text
+        assert f"{ORIGIN}/lab/files/steps.py" in content.text
 tracks = dict(agent="agent-steps", systems="retry-budget",
               retrieval="retrieval-evidence", inference="kv-budget")
 for page in ("index.html", "lab/index.html"):
