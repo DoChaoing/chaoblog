@@ -19,6 +19,8 @@ class Page(HTMLParser):
         attrs = dict(attrs)
         if "id" in attrs:
             self.ids.add(attrs["id"])
+        if attrs.get("property") == "og:image":
+            self.links.append(attrs["content"])
         for name in ("src", "href"):
             if attrs.get(name):
                 self.links.append(attrs[name])

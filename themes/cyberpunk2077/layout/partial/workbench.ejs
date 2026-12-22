@@ -2,10 +2,18 @@
 <section class="bench <%= embedded ? 'inline-bench' : '' %>" id="play" aria-label="交互实验" data-selected="<%= selected || '' %>">
   <div class="bench-head">
     <h2><%= embedded ? '动手验证' : '实验台' %></h2>
+    <% if (!selected) { %><small class="bench-label">PLAYGROUND</small><% } %>
     <% if (!selected) { %>
       <div class="switches" role="group" aria-label="切换实验" hidden>
         <% tracks.forEach(([key, track]) => { %>
-          <button type="button" data-switch="<%= key %>" aria-controls="case-<%= key %>"><%= track.name %></button>
+          <button type="button" data-switch="<%= key %>" aria-controls="case-<%= key %>">
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <% if (key==='agent') { %><path d="M12 3v4m-2-4h4M4 10l3-3h10l3 3v9H4zM2 12v4m20-4v4M9 12v2m6-2v2"/>
+              <% } else if (key==='systems') { %><path d="M12 3 2 8l10 5 10-5zM2 12l10 5 10-5M2 16l10 5 10-5"/>
+              <% } else if (key==='retrieval') { %><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/>
+              <% } else { %><path d="M5 5h14v14H5zM9 9h6v6H9zM9 2v3m6-3v3M9 19v3m6-3v3M2 9h3m-3 6h3M19 9h3m-3 6h3"/><% } %>
+            </svg><%= track.name %>
+          </button>
         <% }) %>
       </div>
     <% } %>
