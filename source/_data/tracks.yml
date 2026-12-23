@@ -11,6 +11,7 @@ agent:
   code: steps.py
   posts:
     - lab-004-agent-steps
+    - llm-comparison
     - 2026-ToolCalling-Agent安全循环
     - 2026-MCP入门-协议与第一个MCP工具
     - 2026-给Agent设定目标-验收标准与自动循环
@@ -74,6 +75,7 @@ inference:
   posts:
     - lab-007-kv-budget
     - model-types
+    - llm-comparison
     - 2026-AI入门-Token到文本生成
     - 2026-Transformer入门-一次生成流程
     - 2026-上下文与Token计费-省钱原理

@@ -41,6 +41,8 @@
       <%- chunks[0] %>
       <%- partial('workbench', {selected:post.track, embedded:true}).trim() %>
       <%- chunks[1].trimStart() %>
+    <%_ } else if (post.rebench) { %>
+      <%- post.content.replace('<!-- rebench -->', () => partial('rebench')) %>
     <%_ } else { %><%- post.content %><% } %>
   </div>
 

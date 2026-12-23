@@ -11,6 +11,28 @@ cases = {
 }
 
 
+def check_rebench(page):
+    page.goto(origin + "/notes/llm-comparison/")
+    board = page.locator("#rebench")
+    labels = board.locator("label").all()
+    assert len(labels) == 6
+    for label in labels:
+        label.click()
+        visible = board.locator(".scores:visible")
+        assert visible.count() == 1
+        assert visible.get_attribute("id") == label.get_attribute("for").replace("lang-", "scores-")
+        rows = visible.locator("tbody tr")
+        assert rows.count() == 10
+        rates = [float(x.rstrip("%")) for x in rows.locator("td:first-of-type").all_text_contents()]
+        assert rates == sorted(rates, reverse=True)
+        assert visible.evaluate("el => el.scrollWidth <= el.clientWidth")
+    board.locator("label[for=lang-java]").click()
+    first = board.locator("tbody:visible tr").first
+    assert "GPT-6.2 Sol" in first.inner_text()
+    assert first.locator("td").all_text_contents() == ["94.9%", "100.0%", "$0.48"]
+    assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+
 def check(page):
     errors = []
     page.set_default_timeout(5000)
@@ -90,6 +112,7 @@ def check(page):
     assert long_code.locator("pre").evaluate("el => el.scrollWidth <= el.clientWidth")
     long_code.locator(".copy-code").click()
     assert page.evaluate("window.copied") == text
+    check_rebench(page)
     for width in (320, 390, 768, 820, 1280):
         page.set_viewport_size({"width":width, "height":840})
         for path in ["", "lab", "archives", *cases, *["lab/"+x[0] for x in cases.values()]]:
@@ -113,4 +136,7 @@ with sync_playwright() as pw:
     page.goto(origin + "/lab/agent-steps/")
     page.locator(".outline summary").click()
     assert page.locator(".toc a").first.is_visible()
+    page.set_viewport_size({"width":320, "height":840})
+    check_rebench(page)
+    print("OK: six SWE-rebench views, including Java and reading without JavaScript.")
     browser.close()
