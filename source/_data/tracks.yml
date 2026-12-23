@@ -55,6 +55,7 @@ retrieval:
   code: bench.js
   posts:
     - lab-006-retrieval-evidence
+    - model-types
     - 2026-不用LangChain实现RAG
     - 2026-AI面试-RAG
     - 2026-AI面试-系统设计
@@ -72,6 +73,7 @@ inference:
   code: bench.js
   posts:
     - lab-007-kv-budget
+    - model-types
     - 2026-AI入门-Token到文本生成
     - 2026-Transformer入门-一次生成流程
     - 2026-上下文与Token计费-省钱原理
