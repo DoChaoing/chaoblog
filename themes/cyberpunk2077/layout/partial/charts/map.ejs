@@ -1,0 +1,27 @@
+<%_ const routes = [
+    ['改代码', 'M7 7l-5 5 5 5M17 7l5 5-5 5M14 4l-4 16',
+      ['gpt','GPT-6.2 Sol','日常修复'], ['claude','Claude Sonnet 5.6','局部重构']],
+    ['读长文', 'M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14',
+      ['kimi','Kimi K3.1 Pro','跨页核对数字'], ['gemini','Gemini Helium','图文混排文档']],
+    ['看录屏', 'M2 4h20v16H2zM10 8l6 4-6 4z',
+      ['doubao','豆包 Seed-Evolving','声音对齐画面'], ['minimax','MiniMax M4','长视频配合代码']],
+    ['分工单', 'M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4zM14 5v2m0 4v2m0 4v2',
+      ['deepseek','DeepSeek V4.1 Flash','长日志反复读取'], ['gpt','GPT-6 Luna','批量提取字段']],
+    ['用工具', 'M3 3h6v6H3zM15 15h6v6h-6zM9 6h9v9M14 11l4 4 4-4',
+      ['glm','GLM-5.4','看图写代码'], ['claude','Claude Opus 5.6','跨服务迁移']],
+    ['内网部署', 'M3 3h18v7H3zM3 14h18v7H3zM6 6.5h2M6 17.5h2',
+      ['qwen','Qwen4-35B-A3B','本地跑图文模型'], ['hunyuan','混元 Hy4 flash','截图与短文本']],
+    ['查动态', 'M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0M16 16l6 6M6 10h8M10 6v8',
+      ['grok','Grok 4.7','搜 X 原帖'], ['qwen','Qwen4-Max','联网核对公告']]
+  ]; _%>
+<div class="model-map" id="chart-map" role="navigation" aria-label="七种任务的试用建议">
+  <span id="先按工作挑两三个候选"></span>
+  <%_ for (const [task, path, left, right] of routes) { _%>
+  <div class="route">
+    <b><svg viewBox="0 0 24 24" aria-hidden="true"><path d="<%= path %>"/></svg><%= task %></b>
+    <%_ for (const [id, name, use] of [left, right]) { _%>
+    <a href="#<%= id %>"><strong><%= name %></strong><span><%= use %></span></a>
+    <%_ } _%>
+  </div>
+  <%_ } _%>
+</div>

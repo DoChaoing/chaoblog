@@ -42,7 +42,9 @@
       <%- partial('workbench', {selected:post.track, embedded:true}).trim() %>
       <%- chunks[1].trimStart() %>
     <%_ } else if (post.rebench) { %>
-      <%- post.content.replace('<!-- rebench -->', () => partial('rebench')) %>
+      <%- post.content
+        .replace('<!-- rebench -->', () => partial('rebench'))
+        .replace(/<!-- chart:(map|rank|cost|memory) .*? -->/g, (_, chart) => partial('charts/' + chart)) %>
     <%_ } else { %><%- post.content %><% } %>
   </div>
 

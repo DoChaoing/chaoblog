@@ -14,6 +14,8 @@ hexo.extend.filter.register('after_init', () => {
       const html = post.content
         .replace('<!-- bench -->', `<p><a href="${id}#play">打开交互实验，调整参数 →</a></p>`)
         .replace('<!-- rebench -->', `<p><a href="${id}#rebench">按编程语言对比 10 款模型的解决率和费用 →</a></p>`)
+        .replace(/<!-- chart:(\w+) (.*?) -->/g, (_, key, title) =>
+          `<p><a href="${id}#chart-${key}">查看图表：${title} →</a></p>`)
         .replace(/(href|src)="(\/(?!\/)|#)/g, (_, attr, prefix) =>
           `${attr}="${new URL(prefix, id).href}`)
         .replaceAll(']]>', ']]]]><![CDATA[>');

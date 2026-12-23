@@ -64,8 +64,9 @@ for entry in feed.findall("{*}entry"):
         assert "observed.json\npython3" in content.text and "/agent-steps/#play" in content.text
         assert f"{ORIGIN}/lab/files/steps.py" in content.text
     if entry.findtext("{*}id").endswith("/notes/llm-comparison/"):
-        assert f"{ORIGIN}/notes/llm-comparison/#rebench" in content.text
-        assert "<!-- rebench -->" not in content.text
+        for fragment in ("rebench", "chart-map", "chart-rank", "chart-cost", "chart-memory"):
+            assert f"{ORIGIN}/notes/llm-comparison/#{fragment}" in content.text
+        assert "<!-- rebench -->" not in content.text and "<!-- chart:" not in content.text
 tracks = dict(agent="agent-steps", systems="retry-budget",
               retrieval="retrieval-evidence", inference="kv-budget")
 for page in ("index.html", "lab/index.html"):

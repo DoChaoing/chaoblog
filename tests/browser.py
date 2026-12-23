@@ -13,6 +13,15 @@ cases = {
 
 def check_rebench(page):
     page.goto(origin + "/notes/llm-comparison/")
+    assert page.locator(".model-note:not([open])").count() == 11
+    assert page.locator(".model-map .route").count() == 7
+    assert page.locator("#chart-rank svg path").count() == 6
+    assert page.locator("#chart-memory svg").count() == 4
+    assert page.locator("#chart-cost .delta b").all_text_contents() == ["−81.7%", "+92.2%"]
+    page.locator('.model-map a[href="#qwen"]').first.click()
+    assert page.locator(".model-note[open] pre").is_visible()
+    page.locator(".model-note[open] summary").click()
+    assert not page.locator(".model-note pre").is_visible()
     board = page.locator("#rebench")
     labels = board.locator("label").all()
     assert len(labels) == 6

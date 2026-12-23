@@ -1,0 +1,21 @@
+<%_ // Rates in currency per million tokens, as documented in the article.
+    const flash = hit => (.1 - hit) * 1 + hit * .02 + .002 * 4;
+    const astra = input => (input > 272000 ? input * 16 + 10000 * 60 : input * 8 + 10000 * 40) / 1e6;
+    const examples = [
+      ['deepseek', 'DeepSeek Flash', '缓存命中 90%', '¥', 4, ['未命中', '命中 90%'], [flash(0), flash(.09)], '空闲时段 · 输入 10 万，输出 2,000 token'],
+      ['gpt', 'GPT-6.3 Astra', '跨过计价门槛', '$', 3, ['输入 272,000', '输入 272,001'], [astra(272000), astra(272001)], '标准价 · 无缓存，输出 1 万 token']
+    ]; _%>
+<div class="cost-pair" id="chart-cost">
+  <%_ for (const [id, model, label, currency, digits, labels, costs, note] of examples) {
+        const delta = (costs[1] / costs[0] - 1) * 100; _%>
+  <figure>
+    <a href="#<%= id %>"><%= model %> ↗</a>
+    <div class="delta"><%= label %><b><%= delta < 0 ? '−' : '+' %><%= Math.abs(delta).toFixed(1) %>%</b></div>
+    <%_ costs.forEach((amount,i) => { _%>
+    <div class="amount"><span><%= labels[i] %></span><b><%= currency %><%= amount.toFixed(digits) %></b></div>
+    <div class="meter" aria-hidden="true"><i style="width:<%= amount/Math.max(...costs)*100 %>%"></i></div>
+    <%_ }) _%>
+    <figcaption><%= note %></figcaption>
+  </figure>
+  <%_ } _%>
+</div>

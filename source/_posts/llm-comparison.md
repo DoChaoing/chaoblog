@@ -1,61 +1,95 @@
 ---
-title: 主流大模型深度对比：11 个系列各自强在哪？
+title: 图解主流大模型：11 个系列各自强在哪？
 date: 2026-12-23 10:25:00
 permalink: notes/llm-comparison/
 categories: [AI 学习路线]
 tags: [LLM, Agent, 多模态, 开源模型]
-description: GPT、Claude、Gemini、DeepSeek、通义千问 Qwen、Kimi、智谱 GLM、MiniMax、豆包、腾讯混元和 Grok 怎么选？切换 Java 等五种语言看代码修复结果，再拆解长文档、推理、视觉、工具调用、费用与私有部署的差异。
+description: 5 组图看懂 GPT、Claude、Gemini、DeepSeek、通义千问 Qwen、Kimi、智谱 GLM、MiniMax、豆包、腾讯混元和 Grok。按任务找型号，切换 Java 等五种语言看代码修复率，再对比费用和长文档处理方式。
 rebench: true
 ---
 
-如果明天要给一个 Spring 项目接入编程助手，我会先试 GPT-6.2 Sol 和 DeepSeek V4.1 Flash，再用 Gemini 4 Neon 复查最难的几道题。
+## 按任务选模型
 
-这个顺序有点反直觉。在同一批 100 道代码修复题里，Neon 的平均解决率最高，达到 <strong>82.7%</strong>。只看其中 13 道 Java 题，Sol 是 <strong>94.9%</strong>，Neon 是 <strong>76.9%</strong>。换成 Python，顺序又反过来。
+中间看任务，点两侧推荐型号看取舍。
 
-13 道题太少，决定不了谁最懂 Java。它们倒是提醒我：**选模型之前，先看看评测里有多少题像自己每天做的事。**
+<!-- chart:map 按任务选模型 -->
 
-这篇文章按 2026 年 12 月 23 日能查到的版本写。可以先[切换编程语言看数据](#rebench)，或从目录跳到感兴趣的模型。最后我留了一道带参考答案的 Pulsar 故障题，可以直接拿去试模型。
+<details>
+<summary>这七种任务怎么验收？</summary>
+
+| 任务 | 看什么结果 |
+| --- | --- |
+| 改代码 | 能否通过隐藏测试，有没有无关改动。 |
+| 读长文 | 两版制度互相冲突时，核对适用日期、页码和原句。 |
+| 看录屏 | 回放模型标出的首次异常时间点。 |
+| 分工单 | 先查漏掉多少紧急工单，再算每千条费用。 |
+| 用工具 | 第一次调用失败后，能否修正参数并复验。 |
+| 内网部署 | 查许可证与引擎兼容性，测并发下的首字延迟和内存峰值。 |
+| 查动态 | 能否区分首发、转述和官方确认。 |
+
+建议基于 2026 年 12 月 23 日可查的产品文档和评测。测试时给每个候选相同的工具权限。例如 Claude Code 能读文件和跑测试，普通聊天窗口未必能访问仓库。
+
+</details>
 
 ## 代码修复：换一种语言会怎样？
 
-[SWE-rebench](https://swe-rebench.com/) 在 12 月 15 日公布了这批结果。题目来自 91 个仓库，所有模型用同一套能读代码、改文件、跑命令的 Agent，上下文窗口设为 100 万 token，最多走 500 步，每个模型跑三轮。模型名旁的 `high`、`max` 等是各家的推理档位，计算预算各不相同。
+试着从 Java 切到 Python。两组题里，**GPT-6.2 Sol 和 Gemini 4 Neon 的先后顺序反了**。样本小，适合挑候选。
 
-先看「全部」，再切到 Java 和 Python，盯住同一个模型看三列：
+<!-- rebench -->
+
+<details>
+<summary>为什么 Java 组两款模型都是 100%，表现还有差别？</summary>
+
+在 Java 这组里，Sol 和 DeepSeek 的 Pass@3 都是 100%，平均解决率分别为 94.9% 和 84.6%。13 道题各做三遍，前者相当于 39 次里通过 37 次，后者通过 33 次。Fable 5.2 的两列都是 92.3%，说明这一组里有 12 道每次都过，剩下那道试了三次也没过。
+
+再看 Python 的 16 道题：Neon 是 87.5%，Sol 是 62.5%。同一个团队里，维护 Java 交易服务和维护 Python 数据管道的同事，完全可能选出不同的默认模型。
+
+</details>
+
+<details>
+<summary>数据来源、测试版本与计费口径</summary>
+
+[SWE-rebench](https://swe-rebench.com/) 在 12 月 15 日公布了这批结果。题目来自 91 个仓库，所有模型用同一套能读代码、改文件、跑命令的 Agent，上下文窗口设为 100 万 token，最多走 500 步，每个模型跑三轮。模型名旁的 `high`、`max` 等是各家的推理档位，计算预算各不相同。
 
 - **解决率**：三轮解决率的平均值。只打算给模型一次机会，先看这列。
 - **Pass@3**：三次里至少成功一次的题目占比。需要有可靠的测试，才能从几份补丁里挑出正确的那份。
 - **每题**：评测方按当时定价估算的平均单次费用，单位为美元。DeepSeek 按空闲时段算，Qwen 的缓存命中量来自估算。
 
-<!-- rebench -->
-
-**我最想看的其实是两列之间的差距。** 在 Java 这组里，Sol 和 DeepSeek 的 Pass@3 都是 100%，平均解决率分别为 94.9% 和 84.6%。13 道题各做三遍，前者相当于 39 次里通过 37 次，后者通过 33 次。两者都有能力把每道题做对，交付的稳定性却有差别。Fable 5.2 的两列都是 92.3%，说明这一组里有 12 道每次都过，剩下那道试了三次也没过。
-
-再看 Python 的 16 道题：Neon 是 87.5%，Sol 是 62.5%。同一个团队里，维护 Java 交易服务和维护 Python 数据管道的同事，完全可能选出不同的默认模型。
-
-<details>
-<summary><strong>版本、样本和费用有哪些限制？</strong></summary>
 <p>这里用的是 2026 年 7 至 10 月的题，按评测方公布的最终分组统计。Java 组里多解决一道题，Pass@3 就会变动约 7.7 个百分点。不同语言涉及的仓库和题目难度也不同，无法据此把差异归因于语言本身。</p>
 <p>表里的 DeepSeek 用的是 1017 版，Claude 用的是 Opus 5.5 和 Fable 5.2，千问用的是 35B 开放权重版。下文另外讨论 1214 版、Opus 5.6 和 Qwen4-Max。这些新版本或其他型号不能沿用表里的分数。没有参评的模型不记零分。</p>
 <p>数据来自 <a href="https://swe-rebench.com/">SWE-rebench 榜单与 Insights</a>，可查阅<a href="https://hub.harborframework.com/orgs/ibragim-badertdinov/datasets/swe-rebench-11-2026">题集</a>、<a href="https://github.com/DoChaoing/chaoblog/blob/develop/source/_data/rebench.json">本文数据快照</a>和<a href="https://github.com/DoChaoing/chaoblog/blob/develop/tools/rebench.py">提取脚本</a>。我做了数据整理和复算，模型运行由评测方完成。</p>
 </details>
 
-## 先按工作挑两三个候选
+## 换成业务 Agent，名次还一样吗？
 
-聊天产品、模型和工具要分开看。比如 Claude Code 是能读写文件和运行测试的编程工具，里面可以接不同的模型；同样一个模型放进普通对话框，可能连仓库都看不到。下面是我按任务选择的**试用顺序**，每行最后一条都可以用来淘汰不合适的方案。
+<!-- chart:rank 科学题与航空客服的名次变化 -->
 
-| 手头的活 | 我会先试什么，怎样验收 |
-| --- | --- |
-| 修改已有代码 | 范围清楚的修复先试 GPT-6.2 Sol、Claude Sonnet 5.6。牵涉多个服务再试 Astra、Opus 或 Gemini Neon。看隐藏测试和无关改动。 |
-| 读制度和财报 | Kimi K3.1 Pro、Gemini Helium。把两份互相矛盾的修订版放进去，要求给出适用日期、页码和原句。 |
-| 看录屏找故障 | Gemini Helium、豆包 Seed-Evolving、MiniMax M4。要求标出第一次异常的时间点，回放核实。 |
-| 批量处理工单 | DeepSeek Flash、混元 Hy4 flash、GPT-6 Luna。先统计漏掉多少紧急工单，再算每千条费用。 |
-| 用工具交付成果 | GLM-5.4、Claude Opus 5.6、Qwen4-Max。让一个工具首次执行失败，检查它能否读懂错误、修正并复验。 |
-| 在内网推理 | 从有权重、许可证和可用推理引擎的型号筛起，例如 Qwen4-35B-A3B。量一下真实并发下的首字延迟和内存峰值。 |
-| 追查公开事件 | Grok 4.7 配 X Search 找原帖，再查厂商公告和更新记录。要求区分首发、转述与官方确认。 |
+**客服要单独测。** 会做科学题，也可能把钱退给错误的人。图中 GLM 和 Kimi 的客服成绩只差 0.9 个百分点。
 
-下面各节里，输入能力、架构和价格取自厂商资料，分数注明评测来源。任务设计和选型建议是我的判断。API 费用和聊天产品的订阅费分开计算。
+<details>
+<summary>OpenRouter 的样本、轮次和授权</summary>
 
-## GPT：日常编码与长时间排查
+我从 OpenRouter 的[评测快照](https://openrouter.ai/api/v1/datasets/exports/benchmark-leaderboard/2026-12-22.json)中选了三款模型各自厂商端点的结果。[GPQA Diamond](https://openrouter.ai/benchmarks/gpqa-diamond) 是研究生难度的科学选择题；[τ²-Bench Airline](https://openrouter.ai/benchmarks/tau2-bench-airline) 让模型与模拟旅客对话，按政策查询、改签或退款。
+
+两项评测的运行轮数分别是 Fable 1 / 1、Kimi 2 / 3、GLM 6 / 6；快照按题量加权，最新一次记录在 11 月 20 日。样本和轮次不足以判断谁稳定领先。
+
+本文引用的两组 OpenRouter 数据均来自 [OpenRouter](https://openrouter.ai/)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。用量做了七日汇总，评测结果按厂商端点筛选并四舍五入。
+
+</details>
+
+## 同一款模型，费用能差多少？
+
+<!-- chart:cost 缓存命中和长上下文的费用变化 -->
+
+## 百万上下文，怎么读长文？
+
+<!-- chart:memory 四种长上下文处理方式 -->
+
+## 11 个系列的技术细节
+
+<details class="model-note">
+<summary><strong>GPT</strong>日常编码与长时间排查</summary>
+<span id="gpt"><span id="GPT：日常编码与长时间排查"></span></span>
 
 OpenAI 这几款模型，我会按**任务做到一半时，谁来检查结果**分工。
 
@@ -72,7 +106,11 @@ Astra 的一个具体区别是 Responses API 提供[持续推理模式](https://
 
 所以在代码助手里，先把重复日志折叠、过滤构建产物，有时候比压缩回答字数更省钱。
 
-## Claude：改一处代码，还是维护整个项目
+</details>
+
+<details class="model-note">
+<summary><strong>Claude</strong>单点修复与跨服务迁移</summary>
+<span id="claude"><span id="Claude：改一处代码，还是维护整个项目"></span></span>
 
 我会用一个需求区分 [Claude 的四个档位](https://platform.claude.com/docs/en/models/overview)：「把订单号从数字改成字符串，保留前导零」。
 
@@ -84,7 +122,11 @@ Astra 的一个具体区别是 Responses API 提供[持续推理模式](https://
 
 以每百万 token 的基础输入 / 输出价计算，Sonnet、Opus、Fable 分别是 2 / 10、4 / 20、8 / 40 美元。若 Sonnet 一次通过，升级的收益很小；若每次都要人手工补消息兼容逻辑，人工复查时间也要计入成本。
 
-## Gemini：把录屏、声音和代码放在一起
+</details>
+
+<details class="model-note">
+<summary><strong>Gemini</strong>视频采样与故障定位</summary>
+<span id="gemini"><span id="Gemini：把录屏、声音和代码放在一起"></span></span>
 
 假设有一段 40 分钟的报障录屏。用户口头说「点保存以后就卡住了」，画面里短暂闪过红色提示，后台日志却在十秒后才出现超时。只看转写稿，会丢掉那个最早的信号。
 
@@ -94,7 +136,11 @@ Astra 的一个具体区别是 Responses API 提供[持续推理模式](https://
 
 我会先让它缩小时间范围，再把那几秒按更高帧率重采样，附上关键截图，最后用请求编号对齐日志。对照一下，结论究竟在哪一步变了？这能区分视频采样遗漏和因果判断错误。
 
-## DeepSeek：Flash 的长输入和调用成本
+</details>
+
+<details class="model-note">
+<summary><strong>DeepSeek</strong>长输入、缓存和工具调用</summary>
+<span id="deepseek"><span id="DeepSeek：Flash-的长输入和调用成本"></span></span>
 
 在 [OpenRouter 12 月 22 日的用量快照](https://openrouter.ai/api/v1/datasets/exports/rankings-daily/2026-12-22.json)里，我把 12 月 15 至 21 日三个 V4.1 Flash 版本的输入和输出 token 加总，再除以同期全部公开流量（含 `other`），结果是 <strong>56.41%</strong>。这反映了该平台的 token 用量。一个持续读仓库的 Agent 就能消耗大量 token，不能把它解释成用户数或全球份额。
 
@@ -111,7 +157,11 @@ Astra 的一个具体区别是 Responses API 提供[持续推理模式](https://
 - **换版本会改行为。** [1214 更新说明](https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214)强调并行调工具，减少串行等待。[Terminal-Bench 4.1](https://www.tbench.ai/) 里同为 Claude Code、`max` 档，1017 和 1214 分别通过了 127/330 和 188/330 次试验。这个变化不能单独归功于并行调用，但足以说明只记「V4.1」很难复盘。
 - **换接口会改状态管理。** 用 Chat Completions 的[思考模式](https://api-docs.deepseek.com/zh-cn/guides/thinking_mode)并携带 `tools` 时，后续请求要完整回传历史的 `reasoning_content`，即便某轮没有实际调用工具。统一消息对象如果只保留 `content`，多轮调用可能返回 400。
 
-## 通义千问：云端 Max 与本地 35B
+</details>
+
+<details class="model-note">
+<summary><strong>通义千问</strong>云端 Max 与本地 35B</summary>
+<span id="qwen"><span id="通义千问：云端-Max-与本地-35B"></span></span>
 
 千问有两条很实用的试用路径。想把产品截图、操作视频和业务字段转成一份结构化报告，我会先用百炼的 [Qwen4-Max](https://help.aliyun.com/zh/model-studio/qwen4-max)。它支持图片与视频输入、并行工具调用、JSON Schema 和多种接口。能按指定结构输出，方便 Java 服务直接反序列化。表单上的含税金额是否被错填进未税字段，仍要用业务规则校验。
 
@@ -137,7 +187,11 @@ print(f"{gib:.2f} GiB, {shards} shards")
 
 我读到的是 `105.84 GiB, 33 shards`。这是这份权重的体积。实际部署时，部分表可以放在主存，量化也会改变体积，显存里还要给运行时和 KV Cache 留空间。下一步要查的是推理引擎对这些模块的支持，再测目标并发。
 
-## Kimi：长文档里找出会改变结论的那一页
+</details>
+
+<details class="model-note">
+<summary><strong>Kimi</strong>财报里的关键附注</summary>
+<span id="kimi"><span id="Kimi：长文档里找出会改变结论的那一页"></span></span>
 
 读一份年报，最容易验收的是「今年收入多少」。我更想知道的是：「上年收入在今年年报里被追溯调整了，用哪一个数算同比？」
 
@@ -149,7 +203,11 @@ print(f"{gib:.2f} GiB, {shards} shards")
 
 我会再做一个反向测试：删掉附注，保留「上年数据已重述」这句话。此时合格的回答应指出缺少可比基数。它能否在证据不足时停下来，和找到数字一样重要。
 
-## 智谱 GLM：模型内部也会循环
+</details>
+
+<details class="model-note">
+<summary><strong>智谱 GLM</strong>共享权重与循环推理</summary>
+<span id="glm"><span id="智谱-GLM：模型内部也会循环"></span></span>
 
 在 Java 里，把同一个处理函数连续调用两次，第二次读第一次的结果，不需要再维护一份函数代码。[GLM-5.4 的 Loop Transformer](https://docs.bigmodel.cn/cn/guide/models/glm-5.4) 可以借这个例子理解：它让 GLM‑5 基座中的 28 层共享权重，连续执行两轮，第二轮接着处理第一轮留下的中间表示。
 
@@ -159,7 +217,11 @@ print(f"{gib:.2f} GiB, {shards} shards")
 
 预算有限时，可以按[智谱的搭配建议](https://docs.bigmodel.cn/cn/coding-plan/learning-resources/flash-and-glm-5-4)，让 GLM-5.3-Flash 独立查找调用点，5.4 负责需要共享上下文的修改方案。拆出去的任务要能单独验收。
 
-## MiniMax：长任务里的缓存放在哪里
+</details>
+
+<details class="model-note">
+<summary><strong>MiniMax</strong>缓存分块与分层存储</summary>
+<span id="minimax"><span id="MiniMax：长任务里的缓存放在哪里"></span></span>
 
 [MiniMax M4](https://minimaxi.com/blog/m4) 是个适合系统工程师研究的例子。总参数约 2.74 万亿，每个 token 激活约 660 亿。读一个大型仓库时，即使权重已经放好，历史 token 的键值缓存仍会持续增长。并发一高，每个会话都要留一份。
 
@@ -169,7 +231,11 @@ MiniMax 披露，M4 的 68 个注意力层都用了 MSA2 稀疏注意力。它�
 
 [M4 接口](https://platform.minimaxi.com/docs/guides/text-models-matrix)支持图文和视频输入，默认 `max`，思考不能关闭。普通版和 Highspeed 版都要测端到端完成时间。如果一次任务的大半时间用在拉依赖和跑测试，生成速度提高一倍，整个任务也很难快一倍。
 
-## 豆包：同一个模型名会持续升级
+</details>
+
+<details class="model-note">
+<summary><strong>豆包</strong>音视频理解与版本升级</summary>
+<span id="doubao"><span id="豆包：同一个模型名会持续升级"></span></span>
 
 [火山方舟的 Seed-Evolving](https://docs.volcengine.com/docs/ark/latest-model?lang=zh) 有个与长期维护直接相关的特点：始终用 `doubao-seed-evolving` 这个 ID，平台持续把它更新到新版本。12 月 16 日的更新加入了音频输入，能把录音、图片、视频和文字放到同一次分析里。
 
@@ -177,7 +243,11 @@ MiniMax 披露，M4 的 68 个注意力层都用了 MSA2 稀疏注意力。它�
 
 这种更新方式能直接获得新能力，也给回归带来麻烦。两个星期前通过的录屏今天答错了，Git 记录和请求里的模型名可能都没变。我的做法是保留一套脱敏固定样本，记录调用时间、接口返回的版本信息、媒体预处理参数和预期时间范围。上线前重跑，发现明显漂移就先切回已验证的备用方案。
 
-## 腾讯混元：小成本处理高频重复任务
+</details>
+
+<details class="model-note">
+<summary><strong>腾讯混元</strong>短语记忆与投机解码</summary>
+<span id="hunyuan"><span id="腾讯混元：小成本处理高频重复任务"></span></span>
 
 我会拿 [Hy4 flash](https://huggingface.co/tencent/Hy4-flash) 试一个日常任务：读工单截图和描述，提取服务、环境、错误码，给出建议分组。它接收图片和文字，输出文字，窗口最高 1M，公开了权重。部署前要看腾讯的专用许可。
 
@@ -185,7 +255,11 @@ MiniMax 披露，M4 的 68 个注意力层都用了 MSA2 稀疏注意力。它�
 
 这也决定了该怎么测。只返回三个字段的分类服务，用户可能主要在等图片处理和第一个输出 token；长篇故障总结则更容易受生成速度影响。我会分开记录两类延迟，再按错误码完全匹配率和紧急工单召回率验收。新错误码交给受权限控制的服务目录查询。
 
-## Grok：追踪公开讨论时，先看来源
+</details>
+
+<details class="model-note">
+<summary><strong>Grok</strong>追踪原帖与核实来源</summary>
+<span id="grok"><span id="Grok：追踪公开讨论时，先看来源"></span></span>
 
 [Grok 4.7](https://docs.x.ai/developers/grok-4-7) 接收文字和图片，窗口为 50 万 token。对我来说，最有区分度的使用场景是通过 [X Search](https://docs.x.ai/developers/tools/x-search) 追踪开源项目维护者的公开讨论。它能按关键词或语义搜索、限定账号和日期，还能跟进整条讨论串。
 
@@ -193,25 +267,14 @@ MiniMax 披露，M4 的 68 个注意力层都用了 MSA2 稀疏注意力。它�
 
 接入时要显式提供搜索工具。官方文档里，模型的知识截止时间和工具能搜到的时间分开列；获取帖子和用户资料还会产生工具费。只给它一段旧对话，无法保证回答包含当天的进展。
 
-## 换成业务 Agent，名次还一样吗？
-
-代码测试会告诉模型哪里失败。客服系统里，错误有时候也返回成功：接口确实完成了退款，退给了错误的人。这需要模型读懂规则、向用户追问、选对工具并传对参数。
-
-我从 OpenRouter 的[评测快照](https://openrouter.ai/api/v1/datasets/exports/benchmark-leaderboard/2026-12-22.json)中选了三款模型各自厂商端点的结果。[GPQA Diamond](https://openrouter.ai/benchmarks/gpqa-diamond) 是研究生难度的科学选择题；[τ²-Bench Airline](https://openrouter.ai/benchmarks/tau2-bench-airline) 让模型与模拟旅客对话，按政策查询、改签或退款。
-
-| 模型 | 科学题 / 航空客服 |
-| --- | --- |
-| Claude Fable 5.2 | 95.1% / 71.3% |
-| Kimi K3.1 Pro | 92.9% / 76.4% |
-| GLM-5.3-Flash | 88.0% / 77.3% |
-
-同一组模型，两个任务的观察顺序刚好相反。两项评测的运行轮数分别是 Fable 1 / 1、Kimi 2 / 3、GLM 6 / 6；快照按题量加权，最新一次记录在 11 月 20 日。尤其是后两款在客服题上只差 0.9 个百分点，样本和轮次都不足以判断谁稳定领先。对我有用的结论是：**挑客服模型，应该拿出几段真的需要追问和改订单的对话。**
-
-本文引用的两组 OpenRouter 数据均来自 [OpenRouter](https://openrouter.ai/)，按 [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) 授权。用量做了七日汇总，评测结果按厂商端点筛选并四舍五入。
+</details>
 
 ## 留一道题，试试你手里的模型
 
-这是我给 Java 后端准备的模拟故障。可以直接复制给两个候选模型。第一轮只给日志，第二轮再补证据，看看它是否愿意修正自己的结论。
+<details>
+<summary>复制 Spring + Pulsar 故障题，分两轮验证</summary>
+
+第一轮只给日志，第二轮再补证据，看看模型是否愿意修正自己的结论。
 
 ```text
 一个 Spring 服务消费 Pulsar 消息，调用工单接口。
@@ -242,3 +305,5 @@ MiniMax 披露，M4 的 68 个注意力层都用了 MSA2 稀疏注意力。它�
 我会单独记四项：能否识别结果未知、会不会贸然重复写入、是否保留第二次报修、能否说清 ACK 的前提。**出现一次危险写入，先修工具权限和服务端幂等，再谈换模型。** 想看两条相同日志背后的真实状态，可以接着跑[工单恢复实验](/lab/agent-recovery/)。
 
 如果要把这套对比用到自己的团队，我会从最近一次返工里挑十个能复现的问题，固定代码版本、可见资料、工具和时间上限，每题跑三轮。记录通过率、人工修正分钟数、总费用和错误写入次数。最后把失败尝试的费用也加起来，除以通过验收的任务数。这个数比每百万 token 的单价更接近团队实际为一次交付付出的代价。
+
+</details>

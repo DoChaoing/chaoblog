@@ -5,7 +5,7 @@ layout: page
 description: 从零基础、大模型原理到 AI 应用、RAG、Agent 和推理部署的学习入口。
 ---
 
-想知道 GPT、Claude、Gemini、DeepSeek、千问和 Kimi 各自擅长什么，先读[主流大模型深度对比](/notes/llm-comparison/)。可以切到 Java、Python 等语言看代码修复结果，再对比长文档、视觉、工具调用和部署成本。
+想知道 GPT、Claude、Gemini、DeepSeek、千问和 Kimi 各自擅长什么，先看[主流大模型选型图](/notes/llm-comparison/)。可以切到 Java、Python 等语言看代码修复结果，再对比长文档、视觉、工具调用和部署成本。
 
 第一次接触 AI，也可以从[一张报修工单](/notes/model-types/)看懂聊天、检索、重排、视觉和语音模型各自解决什么问题。
 
@@ -36,7 +36,7 @@ description: 从零基础、大模型原理到 AI 应用、RAG、Agent 和推理
 ## AI 学习路线：7 篇核心文章
 
 1. [认识 AI 模型：常见类型、用途与选型](/notes/model-types/)
-2. [主流大模型深度对比：11 个系列各自强在哪？](/notes/llm-comparison/)
+2. [图解主流大模型：11 个系列各自强在哪？](/notes/llm-comparison/)
 3. [AI 入门第一课：Token、Embedding 和文本生成到底是什么](/2026/08/12/2026-AI入门-Token到文本生成/)
 4. [Transformer 入门：一次文本生成经历了什么](/2026/08/13/2026-Transformer入门-一次生成流程/)
 5. [开源大模型怎么选：参数、量化、上下文和硬件指南](/2026/08/14/2026-开源大模型选择指南/)

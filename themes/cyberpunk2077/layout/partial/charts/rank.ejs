@@ -1,0 +1,24 @@
+<%_ const pairs = [
+    {model:'Claude Fable 5.2', science:95.1, airline:71.3, color:'#ff83bd'},
+    {model:'Kimi K3.1 Pro', science:92.9, airline:76.4, color:'#c6b4ff'},
+    {model:'GLM-5.3-Flash', science:88.0, airline:77.3, color:'#5df6fb'}
+  ];
+  const order = key => [...pairs].sort((a,b) => b[key]-a[key]);
+  const science = order('science'), airline = order('airline'); _%>
+<figure class="rank-chart" id="chart-rank" aria-label="三款模型在两项评测中的名次">
+  <strong>科学选择题</strong><strong>航空客服</strong>
+  <%_ for (const [index, item] of science.entries()) { _%>
+  <div style="--series:<%= item.color %>"><span><%= item.model %></span><b><%= item.science.toFixed(1) %>%</b></div>
+  <div style="--series:<%= airline[index].color %>"><span><%= airline[index].model %></span><b><%= airline[index].airline.toFixed(1) %>%</b></div>
+  <%_ } _%>
+  <svg aria-hidden="true" viewBox="-5 0 310 180" preserveAspectRatio="none">
+    <%_ for (const [index, item] of science.entries()) {
+          const from = index * 60 + 30, to = airline.indexOf(item) * 60 + 30; _%>
+    <g stroke="<%= item.color %>">
+      <path d="M0 <%= from %> C105 <%= from %> 195 <%= to %> 300 <%= to %>" fill="none" stroke-width="3" vector-effect="non-scaling-stroke"/>
+      <path d="M0 <%= from-5 %>v10 M300 <%= to-5 %>v10" stroke-width="5" vector-effect="non-scaling-stroke"/>
+    </g>
+    <%_ } _%>
+  </svg>
+  <figcaption>OpenRouter · 线连接同一模型，位置表示组内名次。</figcaption>
+</figure>

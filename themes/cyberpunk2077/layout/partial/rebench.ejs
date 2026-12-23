@@ -1,12 +1,14 @@
 <%_ const {questions, models} = site.data.rebench;
     const languages = {all:'全部', java:'Java', python:'Python', go:'Go', rust:'Rust', typescript:'TypeScript'};
-    const names = {'Fable 5.2':'Claude Fable 5.2', 'Opus 5.5':'Claude Opus 5.5', 'DeepSeek-V4.1 Flash':'DeepSeek V4.1 Flash 1017'}; _%>
+    const names = {'Fable 5.2':'Claude Fable 5.2', 'Opus 5.5':'Claude Opus 5.5', 'DeepSeek-V4.1 Flash':'DeepSeek V4.1 Flash 1017'};
+    const maxCost = Math.ceil(Math.max(...Object.values(models).flatMap(row => Object.values(row).map(scores => scores[2])))); _%>
 <div id="rebench" class="rebench" role="group" aria-label="按编程语言查看 SWE-rebench 结果">
   <%_ for (const [key, label] of Object.entries(languages)) {
         const sorted = Object.entries(models).sort((a,b) => b[1][key][0] - a[1][key][0]); _%>
   <input type="radio" name="language" id="lang-<%= key %>" aria-controls="scores-<%= key %>" <%= key === 'all' ? 'checked' : '' %>>
   <label for="lang-<%= key %>"><%= label %><span><%= questions[key] %> 题</span></label>
   <div class="scores" id="scores-<%= key %>">
+    <div class="score-key"><span>三轮平均</span><span>三轮内至少通过一次</span><span>单次费用（0–$<%= maxCost %>）</span></div>
     <table aria-label="<%= label %>，<%= questions[key] %> 题，按平均解决率降序">
       <thead><tr><th scope="col">模型与推理档</th><th scope="col">解决率</th><th scope="col">Pass@3</th><th scope="col">每题</th></tr></thead>
       <tbody>
@@ -15,13 +17,14 @@
               const [rate, pass, cost] = row[key]; _%>
         <tr>
           <th scope="row"><%= names[name] || name %> <small><%= effort.slice(0, -1) %></small></th>
-          <td><%= rate.toFixed(1) %>%<i style="width:<%= rate %>%" aria-hidden="true"></i></td>
-          <td><%= pass.toFixed(1) %>%</td>
-          <td>$<%= cost.toFixed(2) %></td>
+          <td style="--value:<%= rate %>%"><%= rate.toFixed(1) %>%</td>
+          <td style="--value:<%= pass %>%"><%= pass.toFixed(1) %>%</td>
+          <td style="--value:<%= cost/maxCost*100 %>%">$<%= cost.toFixed(2) %></td>
         </tr>
         <%_ } _%>
       </tbody>
     </table>
   </div>
   <%_ } _%>
+  <div class="score-source">SWE-rebench · 2026.12.15 · 91 个仓库</div>
 </div>
